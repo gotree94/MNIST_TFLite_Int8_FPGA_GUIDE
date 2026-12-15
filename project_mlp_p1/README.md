@@ -674,3 +674,33 @@ run -all
 - [ ] 10샘플 mismatch 0
 - [ ] 100샘플 회귀 테스트
 - [ ] `baseline_acc / quantized_acc / 설정값` 기록
+
+
+실제 정수 추론 RTL 구현 (rtl/top_mlp.v)
+구조: 784 -> 64 -> 32 -> 10 (순차 MAC)
+구현: layer1/layer2 MAC + bias + ReLU + shift + int8 saturate, layer3 MAC + argmax
+파라미터로 weight/bias mem 파일 경로 지정 가능 (data/params/*.mem)
+RTL 검증용 golden/파라미터 생성 (data/*.mem, data/params/*.mem, data/golden_meta.json)
+10샘플용 deterministic 정수 입력/가중치/expected label 생성
+목적: RTL MAC/흐름/argmax가 golden과 일치하는지 먼저 검증 (P1 bring-up 다음 단계)
+참고: 이 golden은 현재 MNIST 학습 모델 기반이 아닌 synthetic demo 데이터입니다 (RTL 로직 검증용)
+같은 수정본을 C:\Users\Administrator\Desktop\PC_MNIST_to_TFLite_실습\project_mlp_p1에도 동기화했습니다.
+이제 ModelSim에서 바로 재실행
+이미 시뮬레이션이 떠 있으니 아래 중 하나:
+
+do run.do
+또는
+
+restart -f
+run -all
+(실행 위치는 C:\Users\Administrator\Desktop\project_mlp_p1\sim)
+
+기대 결과
+pass_count=10, fail_count=0, TEST PASS (10개 synthetic golden 샘플)
+그 다음 단계 (실제 MNIST로 연결)
+지금 RTL은 “단순 정수 규칙(shift/relu/saturate)” 기준입니다. 실제 MNIST int8(TFLite) 결과와 bit-level로 맞추려면 다음이 필요합니다.
+
+(base conda에서) train.py → quantize_export.py → golden_sim.py로 실제 MNIST golden/파라미터 생성
+quantize_export.py가 내보낸 scale/zp/weight/bias를 RTL 규칙에 맞게 매핑
+TFLite requant 방식에 맞춰 RTL의 quant/requant 로직 조정 (또는 Python 쪽 fixed-point golden을 RTL 규칙에 맞춰 재정의)
+원하면 다음 메시지에서, 실제 TFLite 산출물(tflite_tensor_manifest.json) 기준으로 RTL에 들어갈 weight/bias/scale 매핑 스크립트까지 이어서 만들어드릴게요.
