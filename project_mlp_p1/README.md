@@ -22,6 +22,451 @@ python quantize_export.py
 python golden_sim.py --num-samples 10
 ```
 
+```
+"""
+P1 ?? MLP - MNIST ?? (float32 baseline)
+??: python train.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import random
+from pathlib import Path
+
+import numpy as np
+import tensorflow as tf
+from tensorflow import keras
+
+
+SEED = 42
+INPUT_SHAPE = (28, 28, 1)
+NUM_CLASSES = 10
+# P1? ?? ?? (??? 128/64? ??)
+HIDDEN_UNITS = [64, 32]
+
+
+def set_seed(seed: int = SEED) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    tf.random.set_seed(seed)
+
+
+def load_mnist():
+    (x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()
+    x_train = (x_train.astype(np.float32) / 255.0)[..., None]
+    x_test = (x_test.astype(np.float32) / 255.0)[..., None]
+    return (x_train, y_train), (x_test, y_test)
+
+
+def build_model() -> keras.Model:
+    model = keras.Sequential([
+        keras.layers.Input(shape=INPUT_SHAPE, name="input"),
+        keras.layers.Flatten(name="flatten"),
+        keras.layers.Dense(HIDDEN_UNITS[0], activation="relu", name="dense1"),
+        keras.layers.Dense(HIDDEN_UNITS[1], activation="relu", name="dense2"),
+        keras.layers.Dense(NUM_CLASSES, activation="softmax", name="output"),
+    ])
+    model.compile(
+        optimizer="adam",
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"],
+    )
+    return model
+
+
+def main() -> None:
+    set_seed()
+    out_dir = Path(__file__).resolve().parents[1] / "data"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    (x_train, y_train), (x_test, y_test) = load_mnist()
+    print(f"train: {x_train.shape}, test: {x_test.shape}")
+
+    model = build_model()
+    model.summary()
+
+    callbacks = [
+        keras.callbacks.EarlyStopping(
+            monitor="val_accuracy", patience=3, restore_best_weights=True
+        )
+    ]
+    history = model.fit(
+        x_train,
+        y_train,
+        validation_split=0.1,
+        epochs=15,
+        batch_size=128,
+        callbacks=callbacks,
+        verbose=2,
+    )
+
+    test_loss, test_acc = model.evaluate(x_test, y_test, verbose=0)
+    print(f"[baseline] test_loss={test_loss:.6f} test_acc={test_acc:.6f}")
+
+    model_path = out_dir / "mlp_fp32.keras"
+    model.save(model_path)
+    print(f"saved model: {model_path}")
+
+    meta = {
+        "seed": SEED,
+        "input_shape": list(INPUT_SHAPE),
+        "hidden_units": HIDDEN_UNITS,
+        "num_classes": NUM_CLASSES,
+        "test_loss": float(test_loss),
+        "test_acc": float(test_acc),
+        "epochs_ran": len(history.history.get("loss", [])),
+    }
+    (out_dir / "train_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    print(f"saved meta: {out_dir / 'train_meta.json'}")
+
+
+if __name__ == "__main__":
+    # GPU ??? ?? ??(?? ??)
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+    main()
+
+```
+
+```
+"""
+P1 작은 MLP - TFLite int8(PTQ) 변환 + 파라미터/메타 export
+실행: python quantize_export.py
+
+주의:
+- TFLite int8 내부 연산 규칙(예: requantize 방식)은 런타임/버전에 따라 세부가 다를 수 있음.
+- 본 스크립트는 "모델 변환 + 텐서/양자화 파라미터 export" 골격을 제공한다.
+- RTL과 bit-exact 비교를 원하면 golden_sim.py에서 사용하는 기준(인터프리터/정수규칙)을 명확히 고정할 것.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import tensorflow as tf
+
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+PARAM_DIR = DATA_DIR / "params"
+MODEL_PATH = DATA_DIR / "mlp_fp32.keras"
+TFLITE_PATH = DATA_DIR / "mlp_int8.tflite"
+
+
+def representative_dataset():
+    (_, _), (x_test, _) = tf.keras.datasets.mnist.load_data()
+    x_test = (x_test.astype(np.float32) / 255.0)[..., None]
+    # 대표 데이터셋은 일부만 사용
+    for i in range(200):
+        yield [x_test[i : i + 1]]
+
+
+def evaluate_tflite_int8(tflite_model: bytes, x_test: np.ndarray, y_test: np.ndarray) -> float:
+    interpreter = tf.lite.Interpreter(model_content=tflite_model)
+    interpreter.allocate_tensors()
+    input_details = interpreter.get_input_details()[0]
+    output_details = interpreter.get_output_details()[0]
+
+    # 입력 양자화 정보
+    in_scale, in_zp = input_details.get("quantization", (1.0, 0))
+    if in_scale == 0:
+        in_scale = 1.0
+
+    correct = 0
+    for i in range(len(x_test)):
+        x = x_test[i : i + 1]
+        if input_details["dtype"] == np.int8:
+            x_q = np.round(x / in_scale + in_zp).astype(np.int32)
+            x_q = np.clip(x_q, -128, 127).astype(np.int8)
+        else:
+            x_q = x.astype(input_details["dtype"])
+
+        interpreter.set_tensor(input_details["index"], x_q)
+        interpreter.invoke()
+        out = interpreter.get_tensor(output_details["index"])[0]
+        pred = int(np.argmax(out))
+        if pred == int(y_test[i]):
+            correct += 1
+    return correct / len(x_test)
+
+
+def export_tensors(tflite_model: bytes) -> dict:
+    interpreter = tf.lite.Interpreter(model_content=tflite_model)
+    interpreter.allocate_tensors()
+    tensor_details = interpreter.get_tensor_details()
+
+    manifest = []
+    for t in tensor_details:
+        name = t["name"]
+        idx = t["index"]
+        shape = t["shape"].tolist() if hasattr(t["shape"], "tolist") else list(t["shape"])
+        dtype = str(np.dtype(t["dtype"]))
+        scale, zp = t.get("quantization", (0.0, 0))
+        qparams = t.get("quantization_parameters", {})
+
+        entry = {
+            "index": int(idx),
+            "name": name,
+            "shape": shape,
+            "dtype": dtype,
+            "quantization": {"scale": float(scale), "zero_point": int(zp)},
+        }
+        # per-axis 정보가 있으면 기록
+        if isinstance(qparams, dict):
+            scales = qparams.get("scales")
+            zps = qparams.get("zero_points")
+            axis = qparams.get("quantized_dimension")
+            if scales is not None and len(scales) > 0:
+                entry["quantization_parameters"] = {
+                    "scales": [float(s) for s in scales],
+                    "zero_points": [int(z) for z in zps] if zps is not None else [],
+                    "quantized_dimension": int(axis) if axis is not None else None,
+                }
+
+        manifest.append(entry)
+
+        # 텐서 데이터 export (작은 MLP라 전부 저장해도 부담 적음)
+        try:
+            arr = interpreter.get_tensor(idx)
+            safe = name.replace("/", "_").replace(":", "_").strip("_") or f"tensor_{idx}"
+            npy_path = PARAM_DIR / f"{idx:03d}_{safe}.npy"
+            np.save(npy_path, arr)
+
+            # 1D/2D 정수 텐서는 mem 텍스트도 함께 저장(디버그 편의)
+            if arr.dtype in (np.int8, np.uint8, np.int32) and arr.ndim <= 2:
+                flat = arr.flatten()
+                mem_path = PARAM_DIR / f"{idx:03d}_{safe}.mem"
+                # int8은 2자리 hex(2's complement)로 저장
+                if arr.dtype == np.int8:
+                    lines = [f"{(int(v) & 0xFF):02x}" for v in flat]
+                elif arr.dtype == np.uint8:
+                    lines = [f"{int(v):02x}" for v in flat]
+                else:
+                    lines = [f"{(int(v) & 0xFFFFFFFF):08x}" for v in flat]
+                mem_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        except Exception as e:
+            entry["export_error"] = str(e)
+
+    manifest_path = DATA_DIR / "tflite_tensor_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    return {"manifest_path": str(manifest_path), "tensor_count": len(manifest)}
+
+
+def main() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    PARAM_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"모델 파일이 없습니다: {MODEL_PATH} (먼저 train.py 실행)")
+
+    model = tf.keras.models.load_model(MODEL_PATH)
+
+    converter = tf.lite.TFLiteConverter.from_keras_model(model)
+    converter.optimizations = [tf.lite.Optimize.DEFAULT]
+    converter.representative_dataset = representative_dataset
+    converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+    converter.inference_input_type = tf.int8
+    converter.inference_output_type = tf.int8
+
+    tflite_model = converter.convert()
+    TFLITE_PATH.write_bytes(tflite_model)
+    print(f"saved tflite: {TFLITE_PATH} ({len(tflite_model)} bytes)")
+
+    # int8 정확도 평가
+    (_, _), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+    x_test = (x_test.astype(np.float32) / 255.0)[..., None]
+    acc = evaluate_tflite_int8(tflite_model, x_test, y_test)
+    print(f"[quantized] tflite_int8_acc={acc:.6f}")
+
+    export_info = export_tensors(tflite_model)
+    meta = {
+        "tflite_path": str(TFLITE_PATH),
+        "quantized_acc": float(acc),
+        "num_test_samples": int(len(x_test)),
+        "note": "Tensor scales/zero_points는 tflite_tensor_manifest.json 참고. RTL bit-exact는 golden 기준을 별도 고정 필요.",
+        **export_info,
+    }
+    (DATA_DIR / "quant_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"saved meta: {DATA_DIR / 'quant_meta.json'}")
+
+
+if __name__ == "__main__":
+    main()
+
+```
+
+
+```
+"""
+P1 작은 MLP - Golden 테스트벡터 생성 (TFLite int8 interpreter 기준)
+실행:
+  python golden_sim.py --num-samples 10
+  python golden_sim.py --num-samples 100
+
+생성 파일:
+- ../data/input.mem            : 샘플별 flatten 입력 (int8 hex, 2자리) 연속 저장
+- ../data/expected_label.mem   : 샘플별 예측 라벨 (decimal)
+- ../data/expected_score.mem   : 샘플별 output logits/int8 score (hex, 공백 구분)
+- ../data/golden_meta.json     : 생성 정보
+
+참고:
+- 이 golden은 "TFLite int8 interpreter 출력" 기준입니다.
+- RTL이 동일 결과를 내려면 양자화/정수 연산 규칙을 이 기준에 맞추거나,
+  별도 fixed-point golden을 정의해 RTL과 Python을 함께 맞춰야 합니다.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import tensorflow as tf
+
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+TFLITE_PATH = DATA_DIR / "mlp_int8.tflite"
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser()
+    p.add_argument("--num-samples", type=int, default=10)
+    p.add_argument("--start-index", type=int, default=0)
+    p.add_argument("--out-prefix", type=str, default="")
+    return p.parse_args()
+
+
+def quantize_input(x_float: np.ndarray, input_details: dict) -> np.ndarray:
+    dtype = input_details["dtype"]
+    scale, zp = input_details.get("quantization", (1.0, 0))
+    if scale == 0:
+        scale = 1.0
+
+    if dtype == np.int8:
+        x_q = np.round(x_float / scale + zp).astype(np.int32)
+        x_q = np.clip(x_q, -128, 127).astype(np.int8)
+        return x_q
+    if dtype == np.uint8:
+        x_q = np.round(x_float / scale + zp).astype(np.int32)
+        x_q = np.clip(x_q, 0, 255).astype(np.uint8)
+        return x_q
+    return x_float.astype(dtype)
+
+
+def to_hex2(v: int) -> str:
+    return f"{(int(v) & 0xFF):02x}"
+
+
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"Object of type {o.__class__.__name__} is not JSON serializable")
+
+
+def main() -> None:
+    args = parse_args()
+    if not TFLITE_PATH.exists():
+        raise FileNotFoundError(f"TFLite 파일이 없습니다: {TFLITE_PATH} (quantize_export.py 먼저 실행)")
+
+    (_, _), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+    x_test = (x_test.astype(np.float32) / 255.0)[..., None]
+
+    n = args.num_samples
+    s = args.start_index
+    e = s + n
+    if s < 0 or e > len(x_test):
+        raise ValueError(f"샘플 범위 오류: start={s}, num={n}, test_size={len(x_test)}")
+
+    interpreter = tf.lite.Interpreter(model_path=str(TFLITE_PATH))
+    interpreter.allocate_tensors()
+    in_det = interpreter.get_input_details()[0]
+    out_det = interpreter.get_output_details()[0]
+
+    in_shape = [int(x) for x in in_det["shape"]]
+    in_dtype = str(np.dtype(in_det["dtype"]))
+    out_dtype = str(np.dtype(out_det["dtype"]))
+    in_scale, in_zp = [float(x) for x in in_det.get("quantization", (1.0, 0))]
+    out_scale, out_zp = [float(x) for x in out_det.get("quantization", (1.0, 0))]
+
+    input_lines = []
+    label_lines = []
+    score_lines = []
+    debug_rows = []
+
+    correct_vs_true = 0
+    for i in range(s, e):
+        x = x_test[i : i + 1]
+        x_q = quantize_input(x, in_det)
+
+        interpreter.set_tensor(in_det["index"], x_q)
+        interpreter.invoke()
+        y_q = interpreter.get_tensor(out_det["index"])[0]
+        pred = int(np.argmax(y_q))
+        true_label = int(y_test[i])
+        if pred == true_label:
+            correct_vs_true += 1
+
+        flat = x_q.flatten()
+        for v in flat:
+            input_lines.append(to_hex2(int(v)))
+
+        label_lines.append(str(pred))
+
+        if np.issubdtype(y_q.dtype, np.integer):
+            score_lines.append(" ".join(to_hex2(int(v)) for v in y_q.flatten()))
+        else:
+            score_lines.append(" ".join(str(float(v)) for v in y_q.flatten()))
+
+        debug_rows.append({
+            "sample_index": int(i),
+            "true_label": true_label,
+            "pred_label_tflite_int8": pred,
+            "output_raw": [int(v) for v in y_q.flatten()],
+        })
+
+    prefix = (args.out_prefix + "_") if args.out_prefix else ""
+    (DATA_DIR / f"{prefix}input.mem").write_text("\n".join(input_lines) + "\n", encoding="utf-8")
+    (DATA_DIR / f"{prefix}expected_label.mem").write_text("\n".join(label_lines) + "\n", encoding="utf-8")
+    (DATA_DIR / f"{prefix}expected_score.mem").write_text("\n".join(score_lines) + "\n", encoding="utf-8")
+
+    meta = {
+        "tflite_path": str(TFLITE_PATH),
+        "num_samples": n,
+        "start_index": s,
+        "input_shape": in_shape,
+        "input_dtype": in_dtype,
+        "output_dtype": out_dtype,
+        "input_quantization": {"scale": in_scale, "zero_point": int(in_zp)},
+        "output_quantization": {"scale": out_scale, "zero_point": int(out_zp)},
+        "tflite_int8_accuracy_on_this_slice_vs_true_labels": correct_vs_true / n,
+        "files": {
+            "input_mem": str(DATA_DIR / f"{prefix}input.mem"),
+            "expected_label_mem": str(DATA_DIR / f"{prefix}expected_label.mem"),
+            "expected_score_mem": str(DATA_DIR / f"{prefix}expected_score.mem"),
+        },
+        "samples": debug_rows,
+    }
+    (DATA_DIR / f"{prefix}golden_meta.json").write_text(
+        json.dumps(meta, indent=2, ensure_ascii=False, default=_json_default),
+        encoding="utf-8",
+    )
+
+    print(f"saved: {DATA_DIR / f'{prefix}input.mem'}")
+    print(f"saved: {DATA_DIR / f'{prefix}expected_label.mem'}")
+    print(f"saved: {DATA_DIR / f'{prefix}expected_score.mem'}")
+    print(f"saved: {DATA_DIR / f'{prefix}golden_meta.json'}")
+    print(f"slice acc (vs true labels): {correct_vs_true}/{n} = {correct_vs_true/n:.4f}")
+
+
+if __name__ == "__main__":
+    main()
+
+```
+
 ```bash
 `(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\python>python train.py
 2026-12-15 18:27:37.207952: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
