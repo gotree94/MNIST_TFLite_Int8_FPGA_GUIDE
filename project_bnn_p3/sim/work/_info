@@ -17,7 +17,7 @@ Z2 OV;L;10.1d;51
 r1
 !s85 0
 31
-!s108 1797338703.230000
+!s108 1797339468.259000
 !s107 ../tb/tb_top.v|
 !s90 -work|work|../tb/tb_top.v|
 !s101 -O0
@@ -37,7 +37,7 @@ R3
 !i10b 1
 Z9 !s100 6G;lAGFOzl0JDE4PSJP`d0
 !s85 0
-Z10 !s108 1797338703.051000
+Z10 !s108 1797339468.063000
 Z11 !s107 ../rtl/top_bnn.v|
 Z12 !s90 -work|work|../rtl/top_bnn.v|
 !s101 -O0
