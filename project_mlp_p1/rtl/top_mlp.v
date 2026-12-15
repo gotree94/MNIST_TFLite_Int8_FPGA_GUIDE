@@ -1,7 +1,7 @@
-// P1 ?? MLP - Verilog Top (?? ??)
-// ??: ModelSim?? ??? ??/??/FSM/?? ?? ??? ?? ???.
-// ??: ?? int8 MAC/???(requant) ??? TODO? ???.
-//       P1 ?? ????? golden_sim.py? ?? expected_label.mem?? ?? ??? ?? ????.
+// P1 Small MLP - Verilog Top (skeleton)
+// Purpose: establish load/control/FSM/compare flow in ModelSim first.
+// NOTE: Actual int8 MAC/requant arithmetic is TODO.
+//       BRINGUP mode compares expected labels directly to validate TB flow.
 
 `timescale 1ns/1ps
 
@@ -9,9 +9,9 @@ module top_mlp #(
     parameter integer IMG_SIZE      = 784, // 28*28
     parameter integer NUM_CLASSES   = 10,
     parameter integer NUM_SAMPLES   = 10,
-    // ??? ?? ?? (ModelSim ?? ???? ???? ??)
-    parameter string INPUT_MEM      = "../data/input.mem",
-    parameter string EXPECTED_MEM   = "../data/expected_label.mem"
+    // Memory file paths (relative to ModelSim simulation directory)
+    parameter INPUT_MEM      = "../data/input.mem",
+    parameter EXPECTED_MEM   = "../data/expected_label.mem"
 )(
     input  wire clk,
     input  wire rst_n,
@@ -25,9 +25,9 @@ module top_mlp #(
 );
 
     // ------------------------------------------------------------------------
-    // ??? (??)
-    // - ??: int8? 8bit? ?? (2's complement)
-    // - expected: ?? 0~9
+    // Memories
+    // - input_mem: int8 values stored as 8-bit 2's complement hex
+    // - expected_mem: labels 0-9
     // ------------------------------------------------------------------------
     reg signed [7:0] input_mem [0:(IMG_SIZE*NUM_SAMPLES)-1];
     reg [3:0] expected_mem [0:NUM_SAMPLES-1];
@@ -35,25 +35,22 @@ module top_mlp #(
     integer i;
 
     initial begin
-        // ???
         for (i = 0; i < IMG_SIZE*NUM_SAMPLES; i = i + 1) input_mem[i] = 8'sd0;
         for (i = 0; i < NUM_SAMPLES; i = i + 1) expected_mem[i] = 4'd0;
 
-        // ?? ?? (hex)
-        // NOTE: ?? ?? ?? ? run.do?? ????? ???? ???? ????? override
+        // Load mem files (hex)
         $readmemh(INPUT_MEM, input_mem);
         $readmemh(EXPECTED_MEM, expected_mem);
     end
 
     // ------------------------------------------------------------------------
-    // FSM (??)
-    // ?? ??? "?? ??? ?? -> (TODO: MLP ??) -> expected? ??" ??? ??.
-    // ?? ?? ??, ?? bring-up??? expected? ??? pred? ???? ??? ? ? ??.
+    // FSM skeleton
+    // Current flow: LOAD -> (TODO inference) -> COMPARE -> NEXT
     // ------------------------------------------------------------------------
     localparam [2:0]
         S_IDLE      = 3'd0,
         S_LOAD      = 3'd1,
-        S_RUN       = 3'd2, // TODO: MAC/Layer ?? ??? ??
+        S_RUN       = 3'd2, // TODO: expand to MAC/layer states
         S_COMPARE   = 3'd3,
         S_NEXT      = 3'd4,
         S_DONE      = 3'd5;
@@ -63,17 +60,16 @@ module top_mlp #(
     reg [31:0] pixel_idx;
     reg signed [7:0] current_pixel;
 
-    // bring-up ??: 1?? ?? ?? ?? expected? pred? ?? (TB/?? ???)
-    // ?? MLP ?? ? 0?? ??? S_RUN ??? ???? ?.
+    // Bring-up mode: 1 = use expected label as prediction (flow check only)
+    // Set to 0 when real MLP inference is implemented.
     localparam integer BRINGUP_USE_EXPECTED_AS_PRED = 1;
 
-    // ?? ??
     always @(*) begin
         state_n = state;
         case (state)
             S_IDLE:    if (start) state_n = S_LOAD;
             S_LOAD:    state_n = S_RUN;
-            S_RUN:     state_n = S_COMPARE; // TODO: ?? ?? ???? ??
+            S_RUN:     state_n = S_COMPARE; // TODO: wait for inference done
             S_COMPARE: state_n = S_NEXT;
             S_NEXT:    state_n = (sample_idx + 1 >= NUM_SAMPLES) ? S_DONE : S_LOAD;
             S_DONE:    state_n = S_DONE;
@@ -81,7 +77,6 @@ module top_mlp #(
         endcase
     end
 
-    // ??/?? ????
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state      <= S_IDLE;
@@ -112,23 +107,20 @@ module top_mlp #(
 
                 S_LOAD: begin
                     busy <= 1'b1;
-                    // ??? ? ??? ???? ?? (?? ????? ?? ?? ????/???)
+                    // Example: read first pixel of the sample (replace with full streaming/buffering)
                     pixel_idx <= sample_idx * IMG_SIZE;
                     current_pixel <= input_mem[sample_idx * IMG_SIZE];
                 end
 
                 S_RUN: begin
-                    // TODO: ??? MLP ?? ??
+                    // TODO: MLP inference
                     // - layer1: 784xN MAC + bias + requant + relu
-                    // - layer2: NxM MAC + bias + requant + relu
-                    // - output: Mx10 MAC + bias + requant + argmax
-                    //
-                    // bring-up? ?? ??:
+                    // - layer2: NxM   MAC + bias + requant + relu
+                    // - output: Mx10  MAC + bias + requant + argmax
                     if (BRINGUP_USE_EXPECTED_AS_PRED) begin
                         pred_label <= expected_mem[sample_idx];
                     end else begin
-                        // ?? ?? ?? ???? 0?? ?? (mismatch ??? ? ??)
-                        pred_label <= 4'd0;
+                        pred_label <= 4'd0; // placeholder until inference is implemented
                     end
                 end
 
