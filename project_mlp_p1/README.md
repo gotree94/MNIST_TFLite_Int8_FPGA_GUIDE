@@ -79,7 +79,9 @@ Epoch 15/15
 [baseline] test_loss=0.094394 test_acc=0.972900
 saved model: C:\Users\user\Desktop\project_mlp_p1\data\mlp_fp32.keras
 saved meta: C:\Users\user\Desktop\project_mlp_p1\data\train_meta.json
+```
 
+```
 (base) C:\Users\user\Desktop\project_mlp_p1\python>python quantize_export.py
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
 I0000 00:00:1797321485.561706   17456 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
@@ -124,7 +126,9 @@ C:\Users\user\anaconda3\Lib\site-packages\tensorflow\lite\python\interpreter.py:
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 [quantized] tflite_int8_acc=0.972500
 saved meta: C:\Users\user\Desktop\project_mlp_p1\data\quant_meta.json
+```
 
+```
 (base) C:\Users\user\Desktop\project_mlp_p1\python>python golden_sim.py --num-samples 10
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
 I0000 00:00:1797321495.138800   14208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
