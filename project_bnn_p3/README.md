@@ -50,6 +50,7 @@ python make_demo_bnn_golden.py --num-samples 10
 ```
 `project_bnn_p3/sim`에서:
 ```tcl
+cd C:/Users/Administrator/Desktop/MNIST_TFLite_Int8_FPGA_GUIDE/project_bnn_p3/sim
 do run.do
 ```
 기대 결과: `P3 BNN TB RESULT ... pass_count=10 fail_count=0 TEST PASS`
@@ -63,6 +64,7 @@ python make_golden_bnn.py --num-samples 10
 ```
 `project_bnn_p3/sim`에서:
 ```tcl
+cd C:/Users/Administrator/Desktop/MNIST_TFLite_Int8_FPGA_GUIDE/project_bnn_p3/sim
 do run.do
 ```
 
