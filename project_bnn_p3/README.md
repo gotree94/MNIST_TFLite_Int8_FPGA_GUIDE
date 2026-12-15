@@ -94,6 +94,139 @@ python train.py
 python export_bnn.py
 python make_golden_bnn.py --num-samples 10
 ```
+
+```
+(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python>python train.py
+2026-12-15 21:50:15.291810: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-15 21:50:16.616175: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+train: (60000, 784), test: (10000, 784)
+2026-12-15 21:50:21.211603: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING:tensorflow:From C:\ProgramData\anaconda3\Lib\site-packages\keras\src\backend\tensorflow\core.py:232: The name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+Model: "bnn_mlp_small"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ input_bits_float (InputLayer)        │ (None, 784)                 │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ fc1 (BinaryDense)                    │ (None, 128)                 │         100,480 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ bn1 (BatchNormalization)             │ (None, 128)                 │             512 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ act1 (Activation)                    │ (None, 128)                 │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ fc2 (BinaryDense)                    │ (None, 64)                  │           8,256 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ bn2 (BatchNormalization)             │ (None, 64)                  │             256 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ act2 (Activation)                    │ (None, 64)                  │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ fc3 (BinaryDense)                    │ (None, 10)                  │             650 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 110,154 (430.29 KB)
+ Trainable params: 109,770 (428.79 KB)
+ Non-trainable params: 384 (1.50 KB)
+Epoch 1/15
+211/211 - 2s - 11ms/step - accuracy: 0.0992 - loss: 13.0766 - val_accuracy: 0.1045 - val_loss: 16.5915
+Epoch 2/15
+211/211 - 1s - 4ms/step - accuracy: 0.1008 - loss: 9.3202 - val_accuracy: 0.1113 - val_loss: 7.1831
+Epoch 3/15
+211/211 - 1s - 4ms/step - accuracy: 0.0993 - loss: 8.9523 - val_accuracy: 0.1050 - val_loss: 9.0859
+Epoch 4/15
+211/211 - 1s - 4ms/step - accuracy: 0.1010 - loss: 8.5410 - val_accuracy: 0.1045 - val_loss: 8.1587
+Epoch 5/15
+211/211 - 1s - 5ms/step - accuracy: 0.1015 - loss: 8.4963 - val_accuracy: 0.1000 - val_loss: 16.7248
+[baseline-bnn-train] test_loss=7.307460 test_acc=0.102800
+saved model: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\bnn_train.keras
+saved meta: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\train_meta.json
+
+(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python>python export_bnn.py
+2026-12-15 21:50:31.028249: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-15 21:50:32.156916: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Traceback (most recent call last):
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\ops\operation.py", line 256, in from_config
+    return cls(**config)
+           ^^^^^^^^^^^^^
+TypeError: BinaryDense.__init__() got an unexpected keyword argument 'trainable'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\serialization_lib.py", line 718, in deserialize_keras_object
+    instance = cls.from_config(inner_config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\ops\operation.py", line 258, in from_config
+    raise TypeError(
+TypeError: Error when deserializing class 'BinaryDense' using config={'name': 'fc1', 'trainable': True, 'dtype': 'float32', 'units': 128, 'use_bias': True}.
+
+Exception encountered: BinaryDense.__init__() got an unexpected keyword argument 'trainable'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\serialization_lib.py", line 718, in deserialize_keras_object
+    instance = cls.from_config(inner_config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\models\model.py", line 651, in from_config
+    return functional_from_config(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\models\functional.py", line 560, in functional_from_config
+    process_layer(layer_data)
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\models\functional.py", line 527, in process_layer
+    layer = serialization_lib.deserialize_keras_object(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\serialization_lib.py", line 720, in deserialize_keras_object
+    raise TypeError(
+TypeError: <class 'train.BinaryDense'> could not be deserialized properly. Please ensure that components that are Python object instances (layers, models, etc.) returned by `get_config()` are explicitly deserialized in the model's `from_config()` method.
+
+config={'module': None, 'class_name': 'BinaryDense', 'config': {'name': 'fc1', 'trainable': True, 'dtype': {'module': 'keras', 'class_name': 'DTypePolicy', 'config': {'name': 'float32'}, 'registered_name': None}, 'units': 128, 'use_bias': True}, 'registered_name': 'BinaryDense', 'build_config': {'input_shape': [None, 784]}, 'name': 'fc1', 'inbound_nodes': [{'args': [{'class_name': '__keras_tensor__', 'config': {'shape': [None, 784], 'dtype': 'float32', 'keras_history': ['input_bits_float', 0, 0]}}], 'kwargs': {}}]}.
+
+Exception encountered: Error when deserializing class 'BinaryDense' using config={'name': 'fc1', 'trainable': True, 'dtype': 'float32', 'units': 128, 'use_bias': True}.
+
+Exception encountered: BinaryDense.__init__() got an unexpected keyword argument 'trainable'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python\export_bnn.py", line 168, in <module>
+    main()
+  File "C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python\export_bnn.py", line 83, in main
+    model = tf.keras.models.load_model(MODEL_PATH, custom_objects={"BinaryDense": __import__("train").BinaryDense})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\saving_api.py", line 189, in load_model
+    return saving_lib.load_model(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\saving_lib.py", line 370, in load_model
+    return _load_model_from_fileobj(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\saving_lib.py", line 447, in _load_model_from_fileobj
+    model = _model_from_config(
+            ^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\saving_lib.py", line 436, in _model_from_config
+    model = deserialize_keras_object(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ProgramData\anaconda3\Lib\site-packages\keras\src\saving\serialization_lib.py", line 720, in deserialize_keras_object
+    raise TypeError(
+TypeError: <class 'keras.src.models.functional.Functional'> could not be deserialized properly. Please ensure that components that are Python object instances (layers, models, etc.) returned by `get_config()` are explicitly deserialized in the model's `from_config()` method.
+
+config={'module': 'keras.src.models.functional', 'class_name': 'Functional', 'config': {}, 'registered_name': 'Functional', 'build_config': {'input_shape': None}, 'compile_config': {'optimizer': {'module': 'keras.optimizers', 'class_name': 'Adam', 'config': {'name': 'adam', 'learning_rate': 0.0010000000474974513, 'weight_decay': None, 'clipnorm': None, 'global_clipnorm': None, 'clipvalue': None, 'use_ema': False, 'ema_momentum': 0.99, 'ema_overwrite_frequency': None, 'loss_scale_factor': None, 'gradient_accumulation_steps': None, 'beta_1': 0.9, 'beta_2': 0.999, 'epsilon': 1e-07, 'amsgrad': False}, 'registered_name': None}, 'loss': {'module': 'keras.losses', 'class_name': 'SparseCategoricalCrossentropy', 'config': {'name': 'sparse_categorical_crossentropy', 'reduction': 'sum_over_batch_size', 'from_logits': True, 'ignore_class': None}, 'registered_name': None}, 'loss_weights': None, 'metrics': ['accuracy'], 'weighted_metrics': None, 'run_eagerly': False, 'steps_per_execution': 1, 'jit_compile': False}}.
+
+Exception encountered: <class 'train.BinaryDense'> could not be deserialized properly. Please ensure that components that are Python object instances (layers, models, etc.) returned by `get_config()` are explicitly deserialized in the model's `from_config()` method.
+
+config={'module': None, 'class_name': 'BinaryDense', 'config': {'name': 'fc1', 'trainable': True, 'dtype': {'module': 'keras', 'class_name': 'DTypePolicy', 'config': {'name': 'float32'}, 'registered_name': None}, 'units': 128, 'use_bias': True}, 'registered_name': 'BinaryDense', 'build_config': {'input_shape': [None, 784]}, 'name': 'fc1', 'inbound_nodes': [{'args': [{'class_name': '__keras_tensor__', 'config': {'shape': [None, 784], 'dtype': 'float32', 'keras_history': ['input_bits_float', 0, 0]}}], 'kwargs': {}}]}.
+
+Exception encountered: Error when deserializing class 'BinaryDense' using config={'name': 'fc1', 'trainable': True, 'dtype': 'float32', 'units': 128, 'use_bias': True}.
+
+Exception encountered: BinaryDense.__init__() got an unexpected keyword argument 'trainable'
+
+(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python>python make_golden_bnn.py --num-samples 10
+2026-12-15 21:50:40.830618: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-15 21:50:41.852084: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+saved BNN golden for 10 samples
+slice accuracy (vs true labels): 2/10 = 0.2000
+```
+
 `project_bnn_p3/sim`에서:
 ```tcl
 cd C:/Users/Administrator/Desktop/MNIST_TFLite_Int8_FPGA_GUIDE/project_bnn_p3/sim
