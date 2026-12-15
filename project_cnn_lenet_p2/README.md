@@ -11,7 +11,7 @@
 - [x] `data/` 산출물 생성 완료 (현재 10샘플 golden, `accuracy_vs_true_labels=0.9`)
 - [x] RTL 초안 (`rtl/top_cnn.v`, 순차 FSM)
 - [x] TB/ModelSim 스크립트 (`tb/tb_top.v`, `sim/run.do`)
-- [ ] ModelSim 10샘플 PASS 확인
+- [x] ModelSim 10샘플 PASS 확인 (`pass_count=10`, `fail_count=0`)
 - [ ] 100샘플 회귀 검증
 
 ## 아키텍처 (현재 export 기준)
@@ -39,6 +39,26 @@ python make_golden_fixedpoint.py --num-samples 10
 ```tcl
 do run.do
 ```
+
+### 10샘플 검증 결과 (확인됨)
+- `samples = 10`
+- `pass_count = 10`
+- `fail_count = 0`
+- `TEST PASS` 출력 확인
+
+참고: `$finish` 이후 ModelSim GUI에서 `Break ... tb_top.v line 85`, `MACRO ./run.do PAUSED ...`가 보일 수 있는데, 이는 시뮬레이션 정상 종료/일시정지 표시이지 실패가 아니다.
+
+## 100샘플 회귀 검증 방법
+1. `project_cnn_lenet_p2/python`에서 golden 재생성
+   ```bat
+   python make_golden_fixedpoint.py --num-samples 100
+   ```
+2. `project_cnn_lenet_p2/tb/tb_top.v`의 샘플 수를 golden과 맞춤
+   - `localparam integer NUM_SAMPLES = 10;` -> `100`
+3. `project_cnn_lenet_p2/sim`에서 다시 실행
+   ```tcl
+   do run.do
+   ```
 
 ## 주의
 - 현재 golden은 fixed-point Python reference 기준이다 (TFLite bit-exact 아님).
