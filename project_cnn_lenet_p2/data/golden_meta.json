@@ -1,0 +1,230 @@
+{
+  "mode": "fixedpoint_from_keras_cnn",
+  "num_samples": 10,
+  "start_index": 0,
+  "input_scale": 0.007874015748031496,
+  "input_hw_used": [
+    28,
+    28
+  ],
+  "shifts": {
+    "conv1": 8,
+    "conv2": 8,
+    "fc1": 8,
+    "fc2": 8
+  },
+  "accuracy_vs_true_labels": 0.9,
+  "samples": [
+    {
+      "sample_index": 0,
+      "true_label": 7,
+      "pred_label_fixedpoint": 7,
+      "scores": [
+        -32742,
+        -62265,
+        -12539,
+        8358,
+        -77485,
+        665,
+        -125226,
+        82050,
+        5260,
+        -37257
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 1,
+      "true_label": 2,
+      "pred_label_fixedpoint": 2,
+      "scores": [
+        -17347,
+        -8967,
+        69190,
+        1026,
+        -92882,
+        -34121,
+        -36641,
+        -23330,
+        -5984,
+        -65349
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 2,
+      "true_label": 1,
+      "pred_label_fixedpoint": 1,
+      "scores": [
+        -46365,
+        83238,
+        -12846,
+        -43614,
+        -32581,
+        -31821,
+        -45572,
+        -4911,
+        -13261,
+        -55019
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 3,
+      "true_label": 0,
+      "pred_label_fixedpoint": 0,
+      "scores": [
+        55739,
+        -68748,
+        1471,
+        -6998,
+        -49016,
+        -27018,
+        3806,
+        -19471,
+        -7523,
+        -70174
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 4,
+      "true_label": 4,
+      "pred_label_fixedpoint": 4,
+      "scores": [
+        -44748,
+        -5373,
+        -51287,
+        -66296,
+        99595,
+        -60698,
+        -24798,
+        -41938,
+        6178,
+        20348
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 5,
+      "true_label": 1,
+      "pred_label_fixedpoint": 1,
+      "scores": [
+        -48741,
+        98890,
+        -26972,
+        -36641,
+        -26562,
+        -45924,
+        -66502,
+        9860,
+        -10509,
+        -39473
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 6,
+      "true_label": 4,
+      "pred_label_fixedpoint": 4,
+      "scores": [
+        -86157,
+        -13746,
+        -32046,
+        -83870,
+        59546,
+        -21981,
+        -53939,
+        -48416,
+        14767,
+        15311
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 7,
+      "true_label": 9,
+      "pred_label_fixedpoint": 9,
+      "scores": [
+        -57522,
+        -24335,
+        -21052,
+        -32439,
+        12193,
+        -8516,
+        -78886,
+        -30070,
+        -14311,
+        64524
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 8,
+      "true_label": 5,
+      "pred_label_fixedpoint": 8,
+      "scores": [
+        -44411,
+        -45616,
+        6774,
+        -3616,
+        -15564,
+        8426,
+        -238,
+        -60542,
+        30824,
+        2281
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    },
+    {
+      "sample_index": 9,
+      "true_label": 9,
+      "pred_label_fixedpoint": 9,
+      "scores": [
+        -41831,
+        -72616,
+        -46344,
+        -30910,
+        -29,
+        -33765,
+        -80847,
+        -17227,
+        24670,
+        58116
+      ],
+      "input_hw_used": [
+        28,
+        28
+      ]
+    }
+  ],
+  "note": "If exported model expects 32x32 LeNet input, MNIST 28x28 is zero-padded to 32x32 for this golden."
+}
