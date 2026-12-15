@@ -1,0 +1,27 @@
+# do run.do 
+# Copying C:\altera\13.1\modelsim_ase\win32aloem/../modelsim.ini to modelsim.ini
+# Modifying modelsim.ini
+# ** Warning: Copied C:\altera\13.1\modelsim_ase\win32aloem/../modelsim.ini to modelsim.ini.
+#          Updated modelsim.ini.
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module top_cnn
+# 
+# Top level modules:
+# 	top_cnn
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module tb_top
+# 
+# Top level modules:
+# 	tb_top
+# vsim -voptargs=+acc work.tb_top 
+# Loading work.tb_top
+# Loading work.top_cnn
+# ========================================
+# P2 CNN TB RESULT
+# samples   = 10
+# pass_count= 10
+# fail_count= 0
+# ========================================
+# TEST PASS
+# ** Note: $finish    : ../tb/tb_top.v(85)
+#    Time: 29215145 ns  Iteration: 1  Instance: /tb_top
