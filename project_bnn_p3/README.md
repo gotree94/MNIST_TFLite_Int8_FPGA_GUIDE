@@ -55,6 +55,38 @@ do run.do
 ```
 기대 결과: `P3 BNN TB RESULT ... pass_count=10 fail_count=0 TEST PASS`
 
+```
+do run.do
+# Modifying modelsim.ini
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module top_bnn
+# 
+# Top level modules:
+# 	top_bnn
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module tb_top
+# 
+# Top level modules:
+# 	tb_top
+# vsim -voptargs=+acc work.tb_top 
+# Loading work.tb_top
+# Loading work.top_bnn
+# ========================================
+# P3 BNN TB RESULT
+# samples   = 10
+# pass_count= 10
+# fail_count= 0
+# ========================================
+# TEST PASS
+# ** Note: $finish    : ../tb/tb_top.v(70)
+#    Time: 10959145 ns  Iteration: 1  Instance: /tb_top
+# 1
+# Break in Module tb_top at ../tb/tb_top.v line 70
+# Simulation Breakpoint: 1
+# Break in Module tb_top at ../tb/tb_top.v line 70
+# MACRO ./run.do PAUSED at line 34
+```
+
 ### B) 실제 MNIST 학습/export/golden 경로
 `project_bnn_p3/python`에서:
 ```bat
