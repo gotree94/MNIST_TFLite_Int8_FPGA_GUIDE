@@ -140,6 +140,23 @@ do run.do
 ```
 
 ```
+do run.do
+# Modifying modelsim.ini
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module top_mlp
+# ** Error: C:/Users/Administrator/Desktop/project_mlp_p1/rtl/top_mlp.v(12): near "INPUT_MEM": syntax error, unexpected IDENTIFIER, expecting ')'
+# -- Compiling module tb_top
+# ** Error: C:/altera/13.1/modelsim_ase/win32aloem/vlog failed.
+# Error in macro ./run.do line 20
+# C:/altera/13.1/modelsim_ase/win32aloem/vlog failed.
+#     while executing
+# "vlog -work work +acc \
+#     [file join $RTL_DIR "top_mlp.v"] \
+#     [file join $TB_DIR "tb_top.v"]"
+```
+
+
+```
 # P1 MLP - ModelSim run script (?? ??)
 # ???:
 #   ModelSim?? ? ??(sim)? ?? ?: do run.do
