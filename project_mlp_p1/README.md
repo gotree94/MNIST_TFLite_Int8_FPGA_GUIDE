@@ -135,7 +135,7 @@ slice acc (vs true labels): 9/10 = 0.9000
 `project_mlp_p1/sim` 폴더에서:
 
 ```tcl
-cd {C:/Users/Administrator/Desktop/project_mlp_p1/sim}
+cd C:/Users/Administrator/Desktop/project_mlp_p1/sim
 do run.do
 ```
 
