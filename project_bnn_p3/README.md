@@ -67,6 +67,7 @@ python make_demo_bnn_golden.py --num-samples 10
 ```
 `project_bnn_p3/sim`에서:
 ```tcl
+cd C:/Users/Administrator/Desktop/MNIST_TFLite_Int8_FPGA_GUIDE/project_bnn_p3/sim
 do run.do
 ```
 기대 결과: `P3 BNN TB RESULT ... pass_count=10 fail_count=0 TEST PASS`
@@ -78,8 +79,79 @@ python train.py --epochs 40
 python export_bnn.py
 python make_golden_bnn.py --num-samples 10
 ```
+
+```
+(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python>python train.py --epochs 40
+train: (60000, 784), test: (10000, 784)
+WARNING:tensorflow:From C:\ProgramData\anaconda3\Lib\site-packages\keras\src\backend\tensorflow\core.py:232: The name tf.placeholder is deprecated. Please use tf.compat.v1.placeholder instead.
+
+Model: "bnn_mlp_small"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ input_bits_float (InputLayer)        │ (None, 784)                 │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ input_bin (BinarizeInput)            │ (None, 784)                 │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ fc1 (BinaryDense)                    │ (None, 128)                 │         100,480 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ sign1 (BinarySign)                   │ (None, 128)                 │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ fc2 (BinaryDense)                    │ (None, 64)                  │           8,256 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ sign2 (BinarySign)                   │ (None, 64)                  │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ fc3 (BinaryDense)                    │ (None, 10)                  │             650 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 109,386 (427.29 KB)
+ Trainable params: 109,386 (427.29 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/40
+211/211 - 2s - 9ms/step - accuracy: 0.6619 - loss: 2.5884 - val_accuracy: 0.8040 - val_loss: 1.4497
+Epoch 2/40
+211/211 - 1s - 4ms/step - accuracy: 0.7807 - loss: 1.6174 - val_accuracy: 0.8298 - val_loss: 1.2484
+Epoch 3/40
+211/211 - 1s - 5ms/step - accuracy: 0.7935 - loss: 1.5036 - val_accuracy: 0.8210 - val_loss: 1.2717
+Epoch 4/40
+211/211 - 1s - 4ms/step - accuracy: 0.8054 - loss: 1.4429 - val_accuracy: 0.8512 - val_loss: 1.1504
+Epoch 5/40
+211/211 - 1s - 5ms/step - accuracy: 0.8064 - loss: 1.4361 - val_accuracy: 0.8275 - val_loss: 1.2818
+Epoch 6/40
+211/211 - 1s - 5ms/step - accuracy: 0.8006 - loss: 1.4492 - val_accuracy: 0.8443 - val_loss: 1.2139
+Epoch 7/40
+211/211 - 1s - 5ms/step - accuracy: 0.8061 - loss: 1.3836 - val_accuracy: 0.8342 - val_loss: 1.1984
+Epoch 8/40
+211/211 - 1s - 5ms/step - accuracy: 0.8088 - loss: 1.3944 - val_accuracy: 0.8520 - val_loss: 1.1313
+Epoch 9/40
+211/211 - 1s - 5ms/step - accuracy: 0.8146 - loss: 1.3365 - val_accuracy: 0.8470 - val_loss: 1.0290
+Epoch 10/40
+211/211 - 1s - 5ms/step - accuracy: 0.8156 - loss: 1.3164 - val_accuracy: 0.8512 - val_loss: 1.0584
+Epoch 11/40
+211/211 - 1s - 5ms/step - accuracy: 0.8154 - loss: 1.2865 - val_accuracy: 0.8488 - val_loss: 1.1445
+Epoch 12/40
+211/211 - 1s - 5ms/step - accuracy: 0.8091 - loss: 1.3753 - val_accuracy: 0.8513 - val_loss: 1.1245
+Epoch 13/40
+211/211 - 1s - 5ms/step - accuracy: 0.8192 - loss: 1.3139 - val_accuracy: 0.8385 - val_loss: 1.0530
+[bnn-train] test_loss=1.322259 test_acc=0.827900
+saved weights: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\bnn_weights.npz
+saved model: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\bnn_train.keras
+saved meta: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\train_meta.json
+
+(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python>python export_bnn.py
+saved params to C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\params
+saved C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\data\bnn_meta.json
+shapes: fc1=784x128 (98B/row), fc2=128x64 (16B/row), fc3=64x10 (8B/row)
+
+(base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_bnn_p3\python>python make_golden_bnn.py --num-samples 10
+2026-12-15 22:05:08.440896: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-15 22:05:09.646040: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+saved BNN golden for 10 samples
+slice accuracy (vs true labels): 9/10 = 0.9000
+```
+
 `project_bnn_p3/sim`에서:
 ```tcl
+cd C:/Users/Administrator/Desktop/MNIST_TFLite_Int8_FPGA_GUIDE/project_bnn_p3/sim
 do run.do
 ```
 
