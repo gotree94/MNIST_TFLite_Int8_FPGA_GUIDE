@@ -1,8 +1,7 @@
-# P1 MLP - ModelSim run script (?? ??)
-# ???:
-#   ModelSim?? ? ??(sim)? ?? ?: do run.do
+# P1 MLP - ModelSim run script
+# ???: ModelSim?? ? ??(sim)? ?? ? ??
+#   do run.do
 
-# ??
 quietly set SIM_DIR [file normalize [pwd]]
 quietly set PROJ_DIR [file normalize [file join $SIM_DIR ".."]]
 quietly set RTL_DIR [file join $PROJ_DIR "rtl"]
@@ -14,7 +13,7 @@ if {[file exists work]} {
 vlib work
 vmap work work
 
-# ??? (?? ? ?? ?? ??)
+# ??? (?? ? ?? ??)
 vlog -work work +acc \
     [file join $RTL_DIR "top_mlp.v"] \
     [file join $TB_DIR "tb_top.v"]
@@ -22,7 +21,7 @@ vlog -work work +acc \
 # ????? ??
 vsim -voptargs=+acc work.tb_top
 
-# ?? ??
+# ??
 add wave -divider "TB"
 add wave sim:/tb_top/clk
 add wave sim:/tb_top/rst_n
@@ -39,5 +38,4 @@ add wave sim:/tb_top/dut/state
 add wave sim:/tb_top/dut/pixel_idx
 add wave sim:/tb_top/dut/current_pixel
 
-# ??
 run -all
