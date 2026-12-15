@@ -140,19 +140,35 @@ do run.do
 ```
 
 ```
+cd C:/Users/Administrator/Desktop/project_mlp_p1/sim
+# reading modelsim.ini
 do run.do
 # Modifying modelsim.ini
 # Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
 # -- Compiling module top_mlp
-# ** Error: C:/Users/Administrator/Desktop/project_mlp_p1/rtl/top_mlp.v(12): near "INPUT_MEM": syntax error, unexpected IDENTIFIER, expecting ')'
+# ** Note: (vlog-143) Recognized 1 FSM in module "top_mlp(verilog)".
+# 
 # -- Compiling module tb_top
-# ** Error: C:/altera/13.1/modelsim_ase/win32aloem/vlog failed.
-# Error in macro ./run.do line 20
-# C:/altera/13.1/modelsim_ase/win32aloem/vlog failed.
-#     while executing
-# "vlog -work work +acc \
-#     [file join $RTL_DIR "top_mlp.v"] \
-#     [file join $TB_DIR "tb_top.v"]"
+# 
+# Top level modules:
+# 	tb_top
+# vsim -voptargs=+acc work.tb_top 
+# Loading work.tb_top
+# Loading work.top_mlp
+# ========================================
+# P1 MLP TB RESULT
+# samples   = 10
+# pass_count= 10
+# fail_count= 0
+# ========================================
+# TEST PASS
+# ** Note: $finish    : C:/Users/Administrator/Desktop/project_mlp_p1/tb/tb_top.v(79)
+#    Time: 545 ns  Iteration: 1  Instance: /tb_top
+# 1
+# Break in Module tb_top at C:/Users/Administrator/Desktop/project_mlp_p1/tb/tb_top.v line 79
+# Simulation Breakpoint: 1
+# Break in Module tb_top at C:/Users/Administrator/Desktop/project_mlp_p1/tb/tb_top.v line 79
+# MACRO ./run.do PAUSED at line 41
 ```
 
 
