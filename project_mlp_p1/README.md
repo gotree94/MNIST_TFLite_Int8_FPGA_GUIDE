@@ -116,8 +116,8 @@ saved meta: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_
 
 ```bash
 (base) C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\python>python golden_sim.py --num-samples 10
-2026-12-15 18:28:21.688641: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-2026-12-15 18:28:22.768390: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-15 18:37:10.690774: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-15 18:37:11.723155: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\interpreter.py:457: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
     See the [migration guide](https://ai.google.dev/edge/litert/migration)
@@ -125,30 +125,11 @@ C:\ProgramData\anaconda3\Lib\site-packages\tensorflow\lite\python\interpreter.py
 
   warnings.warn(_INTERPRETER_DELETION_WARNING)
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-Traceback (most recent call last):
-  File "C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\python\golden_sim.py", line 154, in <module>
-    main()
-  File "C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\python\golden_sim.py", line 144, in main
-    (DATA_DIR / f"{prefix}golden_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\ProgramData\anaconda3\Lib\json\__init__.py", line 238, in dumps
-    **kw).encode(obj)
-          ^^^^^^^^^^^
-  File "C:\ProgramData\anaconda3\Lib\json\encoder.py", line 202, in encode
-    chunks = list(chunks)
-             ^^^^^^^^^^^^
-  File "C:\ProgramData\anaconda3\Lib\json\encoder.py", line 432, in _iterencode
-    yield from _iterencode_dict(o, _current_indent_level)
-  File "C:\ProgramData\anaconda3\Lib\json\encoder.py", line 406, in _iterencode_dict
-    yield from chunks
-  File "C:\ProgramData\anaconda3\Lib\json\encoder.py", line 326, in _iterencode_list
-    yield from chunks
-  File "C:\ProgramData\anaconda3\Lib\json\encoder.py", line 439, in _iterencode
-    o = _default(o)
-        ^^^^^^^^^^^
-  File "C:\ProgramData\anaconda3\Lib\json\encoder.py", line 180, in default
-    raise TypeError(f'Object of type {o.__class__.__name__} '
-TypeError: Object of type int32 is not JSON serializable
+saved: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\data\input.mem
+saved: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\data\expected_label.mem
+saved: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\data\expected_score.mem
+saved: C:\Users\Administrator\Desktop\MNIST_TFLite_Int8_FPGA_GUIDE\project_mlp_p1\data\golden_meta.json
+slice acc (vs true labels): 9/10 = 0.9000
 ```
 ## ModelSim 실행
 `project_mlp_p1/sim` 폴더에서:
