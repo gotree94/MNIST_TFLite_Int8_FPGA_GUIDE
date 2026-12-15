@@ -1,0 +1,19 @@
+# P1 MLP config template (???/export ? ? ???)
+model=small_mlp
+input_shape=28x28x1
+flatten=784
+layer1=64
+layer2=32
+output=10
+activation=relu
+quantization=int8_ptq_tflite
+
+# ?? ?? quantize_export.py / golden_sim.py ??? ?? ??
+input_scale=
+input_zero_point=
+output_scale=
+output_zero_point=
+
+# ?? ??
+input_mem_format=hex_int8_2digits_per_line
+expected_label_format=decimal_one_per_line
