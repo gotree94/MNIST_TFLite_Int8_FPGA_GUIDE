@@ -22,7 +22,7 @@ python quantize_export.py
 python golden_sim.py --num-samples 10
 ```
 
-```
+```cmd
 (base) C:\Users\user\Desktop\project_mlp_p1\python>python train.py
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
 I0000 00:00:1797321458.400696    9924 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
