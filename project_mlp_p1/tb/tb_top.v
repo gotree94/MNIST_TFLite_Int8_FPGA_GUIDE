@@ -1,5 +1,5 @@
-// P1 ?? MLP - ?? Testbench (ModelSim)
-// ??: ??/expected ??? ??, DUT ??, PASS/FAIL ??
+// P1 Small MLP - Basic Testbench (ModelSim)
+// Purpose: load input/expected mem, drive DUT, print PASS/FAIL
 
 `timescale 1ns/1ps
 
@@ -7,7 +7,7 @@ module tb_top;
 
     localparam integer IMG_SIZE    = 784;
     localparam integer NUM_CLASSES = 10;
-    localparam integer NUM_SAMPLES = 10; // golden_sim.py --num-samples ? ?? ?
+    localparam integer NUM_SAMPLES = 10; // match golden_sim.py --num-samples
 
     reg clk;
     reg rst_n;
@@ -58,7 +58,6 @@ module tb_top;
         @(posedge clk);
         start = 1'b0;
 
-        // ?? ??
         wait(done == 1'b1);
         @(posedge clk);
 
