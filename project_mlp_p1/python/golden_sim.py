@@ -58,6 +58,16 @@ def to_hex2(v: int) -> str:
     return f"{(int(v) & 0xFF):02x}"
 
 
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"Object of type {o.__class__.__name__} is not JSON serializable")
+
+
 def main() -> None:
     args = parse_args()
     if not TFLITE_PATH.exists():
@@ -77,7 +87,7 @@ def main() -> None:
     in_det = interpreter.get_input_details()[0]
     out_det = interpreter.get_output_details()[0]
 
-    in_shape = list(in_det["shape"])
+    in_shape = [int(x) for x in in_det["shape"]]
     in_dtype = str(np.dtype(in_det["dtype"]))
     out_dtype = str(np.dtype(out_det["dtype"]))
     in_scale, in_zp = [float(x) for x in in_det.get("quantization", (1.0, 0))]
@@ -141,7 +151,10 @@ def main() -> None:
         },
         "samples": debug_rows,
     }
-    (DATA_DIR / f"{prefix}golden_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DATA_DIR / f"{prefix}golden_meta.json").write_text(
+        json.dumps(meta, indent=2, ensure_ascii=False, default=_json_default),
+        encoding="utf-8",
+    )
 
     print(f"saved: {DATA_DIR / f'{prefix}input.mem'}")
     print(f"saved: {DATA_DIR / f'{prefix}expected_label.mem'}")
