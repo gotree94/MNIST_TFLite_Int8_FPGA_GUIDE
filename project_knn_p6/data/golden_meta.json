@@ -1,0 +1,57 @@
+{
+  "mode": "demo_knn_l1_k1",
+  "num_samples": 10,
+  "num_protos": 50,
+  "input_dim": 784,
+  "distance": "L1 over raw uint8 pixels",
+  "tie_rule": "strict minimum; smaller prototype index wins ties",
+  "seed": 42,
+  "true_labels": [
+    7,
+    6,
+    7,
+    2,
+    4,
+    5,
+    5,
+    4,
+    8,
+    9
+  ],
+  "predicted_labels": [
+    4,
+    2,
+    9,
+    9,
+    1,
+    3,
+    2,
+    0,
+    7,
+    2
+  ],
+  "distances": [
+    62329,
+    63706,
+    63569,
+    64051,
+    63414,
+    62631,
+    63058,
+    63108,
+    64573,
+    63260
+  ],
+  "min_indices": [
+    34,
+    43,
+    8,
+    8,
+    23,
+    33,
+    5,
+    1,
+    3,
+    15
+  ]
+}
