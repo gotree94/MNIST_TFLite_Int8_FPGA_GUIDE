@@ -1,0 +1,22 @@
+{
+  "mode": "demo_lut_linear_classifier",
+  "num_samples": 10,
+  "input_dim": 784,
+  "num_classes": 10,
+  "lut_levels": 16,
+  "input_rule": "quantized_nibble = pixel >> 4 (0..15), stored one per line",
+  "score_rule": "score[c] = sum_i LUT[c,i,x_i] + bias[c]; pred=argmax",
+  "seed": 42,
+  "predicted_labels": [
+    4,
+    4,
+    9,
+    2,
+    1,
+    2,
+    6,
+    2,
+    3,
+    2
+  ]
+}

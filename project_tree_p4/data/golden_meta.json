@@ -1,0 +1,52 @@
+{
+  "mode": "demo_decision_tree",
+  "num_samples": 10,
+  "input_dim": 784,
+  "num_nodes": 31,
+  "max_depth": 4,
+  "node_format": {
+    "words_per_node": 4,
+    "word0": "bit31 valid, bit30 is_leaf, bits7:0 class",
+    "word1": "feature index",
+    "word2": "threshold uint8 in low bits",
+    "word3": "right<<16 | left"
+  },
+  "rule": "if pixel[feature] <= threshold: left else right",
+  "seed": 42,
+  "predicted_labels": [
+    1,
+    4,
+    9,
+    7,
+    4,
+    2,
+    2,
+    1,
+    4,
+    8
+  ],
+  "leaf_ids": [
+    26,
+    19,
+    15,
+    27,
+    12,
+    4,
+    4,
+    26,
+    12,
+    11
+  ],
+  "steps": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ]
+}

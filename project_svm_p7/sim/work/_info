@@ -1,0 +1,43 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\Administrator\Desktop\project_svm_p7\sim
+vtb_top
+!i10b 1
+!s100 A0Ln[bhjke5k2CJdbPhPJ1
+I5RS874]o7T8;ZM^o^Yhi@0
+V[LcaLh[SJXomY3Ki^RaI?1
+Z1 dC:\Users\Administrator\Desktop\project_svm_p7\sim
+w1797456141
+8../tb/tb_top.v
+F../tb/tb_top.v
+L0 5
+Z2 OV;L;10.1d;51
+r1
+!s85 0
+31
+!s108 1797456396.907000
+!s107 ../tb/tb_top.v|
+!s90 -work|work|../tb/tb_top.v|
+!s101 -O0
+Z3 o-work work -O0
+vtop_svm
+Z4 IcmWC:`f:2W2Lf7kY<XV`D3
+Z5 Va[l35870F=WER^KARIgzE1
+R1
+Z6 w1797456131
+Z7 8../rtl/top_svm.v
+Z8 F../rtl/top_svm.v
+L0 6
+R2
+r1
+31
+R3
+!i10b 1
+Z9 !s100 eUDGbR`?eaNBSHA7ifbcC0
+!s85 0
+Z10 !s108 1797456396.640000
+Z11 !s107 ../rtl/top_svm.v|
+Z12 !s90 -work|work|../rtl/top_svm.v|
+!s101 -O0
