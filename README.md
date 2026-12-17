@@ -1,4 +1,4 @@
-# MNIST TFLite Int8 모델의 FPGA 구현 가이드
+﻿# MNIST TFLite Int8 모델의 FPGA 구현 가이드
 
 > **목표**: PC에서 학습하고 STM32F411에서 구동을 확인한 MNIST TFLite Int8 모델을 FPGA로 구현하여 손글씨 인식을 수행한다.
 > 모델 구조(RTL)는 고정하고, 가중치·bias·양자화 상수는 별도 파일로 분리해 주입하는 방식을 다룬다.
@@ -20,6 +20,7 @@
 10. [FPGA 친화도와 추천 모델: 작은 CNN](#10-fpga-친화도와-추천-모델-작은-cnn)
 11. [비교 가능한 모델 후보](#11-비교-가능한-모델-후보)
 12. [진행 순서](#12-진행-순서)
+13. [프로젝트 구현 현황 (최종)](#13-프로젝트-구현-현황-최종)
 
 ---
 
@@ -426,3 +427,42 @@ LUT 기반 신경망과 BNN은 신경망을 논리합성·기술 매핑 문제�
 ### 자동화 도구 (참고)
 
 KV260 환경이라면 hls4ml(Vitis HLS 백엔드), FINN, Vitis AI 등을 활용할 수 있다. 다만 교육용으로는 RTL을 직접 작성하는 편이 양자화 연산이 하드웨어로 내려오는 과정을 이해하기 좋다.
+
+
+## 13. 프로젝트 구현 현황 (최종)
+
+모든 프로젝트를 `Python golden 생성 -> Verilog RTL/TB -> ModelSim 시뮬레이션` 흐름으로 bring-up 검증했다. 기준은 각 프로젝트 `sim/`에서 `do run.do` 실행 후 10샘플 demo golden PASS 확인이다.
+
+| P | 프로젝트 | 구현 범위(현재) | ModelSim (10샘플) | 상태/메모 |
+|---|---|---|---:|---|
+| P1 | 작은 MLP (`project_mlp_p1`) | 정수 고정소수점 MLP 추론 RTL + golden | 10/10 PASS | 완료 |
+| P2 | 작은 CNN / LeNet-5 (`project_cnn_lenet_p2`) | 고정소수점 CNN 추론 RTL + golden | 10/10 PASS | 10샘플 PASS, 사용자 100샘플 회귀 확인(기존) |
+| P3 | BNN / XNOR-popcount (`project_bnn_p3`) | XNOR-popcount BNN RTL + demo golden | 10/10 PASS | demo bring-up PASS. 실제 MNIST TF 학습/export/golden은 TF 환경에서 재실행 필요 |
+| P4 | Decision Tree (`project_tree_p4`) | 단일 DT 노드 테이블 워커 RTL + demo golden | 10/10 PASS | demo bring-up 완료. RF(랜덤 포레스트) 다수결/실제 MNIST sklearn export는 후속 |
+| P5 | LUT 기반 분류기 (`project_lut_p5`) | 4-bit nibble LUT lookup + argmax RTL + demo golden | 10/10 PASS | demo bring-up 완료. 실제 MNIST LUT 학습/양자화/export는 후속 |
+| P6 | k-NN mini (`project_knn_p6`) | L1 distance, k=1, 50-prototype mini RTL + demo golden | 10/10 PASS | mini bring-up PASS. 실제 MNIST prototype/golden(TF) 경로는 TF 환경 실행 필요 |
+| P7 | 선형 SVM 스타일 (`project_svm_p7`) | 정수 선형 분류기(`int8 dot + int32 bias + argmax`) RTL + demo golden | 10/10 PASS | linear bring-up PASS. RBF 커널 근사 버전은 후속 |
+| P8 | SNN / LIF (`project_snn_p8`) | rate-coded LIF(누적/누설/발화/리셋) RTL + demo golden | 10/10 PASS | demo bring-up PASS. 실제 MNIST 학습 가중치/인코딩 튜닝은 후속 |
+
+### 공통 확인 명령 (ModelSim)
+
+각 프로젝트 `sim/` 디렉터리에서:
+
+```tcl
+do run.do
+```
+
+PowerShell 예시:
+
+```powershell
+Set-Location -LiteralPath "D:\github\MNIST_TFLite_Int8_FPGA_GUIDE\project_tree_p4\sim"
+& "C:\altera\13.1\modelsim_ase\win32aloem\vsim.exe" -c -do "do run.do; quit -f"
+```
+
+### 참고 / 제한
+
+- P4/P5/P6(mini)/P7/P8은 현재 **RTL/데이터 포맷/정수 규칙 검증용 demo golden bring-up** 상태다. 실제 MNIST 정확도는 학습/양자화/export 후 별도 측정이 필요하다.
+- P7은 로드맵 명칭(SVM RBF) 대비 현재 구현이 **선형 정수 분류기 bring-up**이다 (RBF 근사 미구현).
+- P4는 단일 Decision Tree bring-up이며 랜덤 포레스트 앙상블은 미구현이다.
+- 이 작업 환경에는 TensorFlow가 없어 TF 의존 스크립트는 직접 실행하지 못했다 (`numpy`, `sklearn`은 사용 가능).
+- ModelSim에서 `$finish` 후 `run.do`가 pause 되는 메시지는 정상 종료 흐름에서 나타날 수 있다. 배치 확인 시 `quit -f` 사용.

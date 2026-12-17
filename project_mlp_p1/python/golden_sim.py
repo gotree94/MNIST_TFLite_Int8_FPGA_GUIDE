@@ -1,19 +1,19 @@
 """
-P1 ?? MLP - Golden ????? ?? (TFLite int8 interpreter ??)
-??:
+P1 작은 MLP - Golden 테스트벡터 생성 (TFLite int8 interpreter 기준)
+실행:
   python golden_sim.py --num-samples 10
   python golden_sim.py --num-samples 100
 
-?? ??:
-- ../data/input.mem            : ??? flatten ?? (int8 hex, 2??) ?? ??
-- ../data/expected_label.mem   : ??? ?? ?? (decimal)
-- ../data/expected_score.mem   : ??? output logits/int8 score (hex, ?? ??)
-- ../data/golden_meta.json     : ?? ??
+생성 파일:
+- ../data/input.mem            : 샘플별 flatten 입력 (int8 hex, 2자리) 연속 저장
+- ../data/expected_label.mem   : 샘플별 예측 라벨 (decimal)
+- ../data/expected_score.mem   : 샘플별 output logits/int8 score (hex, 공백 구분)
+- ../data/golden_meta.json     : 생성 정보
 
-??:
-- ? golden? "TFLite int8 interpreter ??" ?????.
-- RTL? ?? ??? ??? ???/?? ?? ??? ? ??? ????,
-  ?? fixed-point golden? ??? RTL? Python? ?? ??? ???.
+참고:
+- 이 golden은 "TFLite int8 interpreter 출력" 기준입니다.
+- RTL이 동일 결과를 내려면 양자화/정수 연산 규칙을 이 기준에 맞추거나,
+  별도 fixed-point golden을 정의해 RTL과 Python을 함께 맞춰야 합니다.
 """
 from __future__ import annotations
 
@@ -58,10 +58,20 @@ def to_hex2(v: int) -> str:
     return f"{(int(v) & 0xFF):02x}"
 
 
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"Object of type {o.__class__.__name__} is not JSON serializable")
+
+
 def main() -> None:
     args = parse_args()
     if not TFLITE_PATH.exists():
-        raise FileNotFoundError(f"TFLite ??? ????: {TFLITE_PATH} (quantize_export.py ?? ??)")
+        raise FileNotFoundError(f"TFLite 파일이 없습니다: {TFLITE_PATH} (quantize_export.py 먼저 실행)")
 
     (_, _), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
     x_test = (x_test.astype(np.float32) / 255.0)[..., None]
@@ -70,14 +80,14 @@ def main() -> None:
     s = args.start_index
     e = s + n
     if s < 0 or e > len(x_test):
-        raise ValueError(f"?? ?? ??: start={s}, num={n}, test_size={len(x_test)}")
+        raise ValueError(f"샘플 범위 오류: start={s}, num={n}, test_size={len(x_test)}")
 
     interpreter = tf.lite.Interpreter(model_path=str(TFLITE_PATH))
     interpreter.allocate_tensors()
     in_det = interpreter.get_input_details()[0]
     out_det = interpreter.get_output_details()[0]
 
-    in_shape = list(in_det["shape"])
+    in_shape = [int(x) for x in in_det["shape"]]
     in_dtype = str(np.dtype(in_det["dtype"]))
     out_dtype = str(np.dtype(out_det["dtype"]))
     in_scale, in_zp = [float(x) for x in in_det.get("quantization", (1.0, 0))]
@@ -141,7 +151,10 @@ def main() -> None:
         },
         "samples": debug_rows,
     }
-    (DATA_DIR / f"{prefix}golden_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DATA_DIR / f"{prefix}golden_meta.json").write_text(
+        json.dumps(meta, indent=2, ensure_ascii=False, default=_json_default),
+        encoding="utf-8",
+    )
 
     print(f"saved: {DATA_DIR / f'{prefix}input.mem'}")
     print(f"saved: {DATA_DIR / f'{prefix}expected_label.mem'}")

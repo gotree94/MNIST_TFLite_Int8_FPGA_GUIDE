@@ -1,0 +1,73 @@
+{
+  "format": "simple_fixedpoint_int8_v1",
+  "model": "lenet5_small_valid",
+  "input_scale": 0.007874015748031496,
+  "input_zero_point": 0,
+  "assumption": "average_pool keeps scale (no requant), ReLU+shift+sat for conv/fc hidden layers",
+  "layers": [
+    {
+      "name": "conv1",
+      "type": "conv2d",
+      "w_shape": [
+        5,
+        5,
+        1,
+        6
+      ],
+      "export_layout": "out_kh_kw_in",
+      "w_scale": 0.0038802217780135747,
+      "b_scale": 3.055292738593366e-05,
+      "shift": 8
+    },
+    {
+      "name": "conv2",
+      "type": "conv2d",
+      "w_shape": [
+        5,
+        5,
+        6,
+        16
+      ],
+      "export_layout": "out_kh_kw_in",
+      "w_scale": 0.004254251483857162,
+      "b_scale": 3.327483818695383e-05,
+      "shift": 8
+    },
+    {
+      "name": "fc1",
+      "type": "dense",
+      "w_shape": [
+        256,
+        120
+      ],
+      "export_layout": "out_in",
+      "w_scale": 0.0036709787338737427,
+      "b_scale": 3.127071317949374e-05,
+      "shift": 8
+    },
+    {
+      "name": "fc2",
+      "type": "dense",
+      "w_shape": [
+        120,
+        84
+      ],
+      "export_layout": "out_in",
+      "w_scale": 0.0033547237632781503,
+      "b_scale": 2.6855578777063144e-05,
+      "shift": 8
+    },
+    {
+      "name": "output",
+      "type": "dense",
+      "w_shape": [
+        84,
+        10
+      ],
+      "export_layout": "out_in",
+      "w_scale": 0.004084345393293486,
+      "b_scale": 2.807998962235601e-05,
+      "shift": null
+    }
+  ]
+}

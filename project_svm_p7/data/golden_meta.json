@@ -1,0 +1,22 @@
+{
+  "mode": "demo_svm_linear_quantized",
+  "num_samples": 10,
+  "input_dim": 784,
+  "num_classes": 10,
+  "quant_rule": "x_q = int8((pixel >> 1) - 64), range [-64..63]",
+  "score_rule": "score[c] = dot(W[c], x_q) + bias[c]; pred=argmax",
+  "seed": 42,
+  "predicted_labels": [
+    6,
+    2,
+    6,
+    6,
+    1,
+    1,
+    8,
+    2,
+    1,
+    4
+  ],
+  "note": "Linear integer SVM-style classifier for bit-exact RTL bring-up; RBF approximation can be a follow-up."
+}

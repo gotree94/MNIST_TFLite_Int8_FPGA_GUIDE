@@ -1,0 +1,24 @@
+# do run.do 
+# Modifying modelsim.ini
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module top_lut
+# 
+# Top level modules:
+# 	top_lut
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module tb_top
+# 
+# Top level modules:
+# 	tb_top
+# vsim -voptargs=+acc work.tb_top 
+# Loading work.tb_top
+# Loading work.top_lut
+# ========================================
+# P5 LUT TB RESULT
+# samples   = 10
+# pass_count= 10
+# fail_count= 0
+# ========================================
+# TEST PASS
+# ** Note: $finish    : ../tb/tb_top.v(72)
+#    Time: 786245 ns  Iteration: 1  Instance: /tb_top

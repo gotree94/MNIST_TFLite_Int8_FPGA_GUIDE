@@ -1,0 +1,25 @@
+{
+  "mode": "demo_snn_lif_rate",
+  "num_samples": 10,
+  "input_dim": 784,
+  "num_classes": 10,
+  "timesteps": 16,
+  "leak_shift": 3,
+  "threshold": 64,
+  "reset": "subtract",
+  "encoding": "spike_t(i)=1 if pixel_i > t*16 else 0, t=0..T-1",
+  "neuron_rule": "mem = mem - (mem>>leak_shift) + dot(W,spikes_t)+bias; if mem>=thr: count++; mem-=thr",
+  "seed": 42,
+  "predicted_labels": [
+    3,
+    6,
+    6,
+    3,
+    6,
+    6,
+    3,
+    6,
+    6,
+    6
+  ]
+}

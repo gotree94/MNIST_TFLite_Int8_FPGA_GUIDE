@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "input_shape": [
+    28,
+    28,
+    1
+  ],
+  "num_classes": 10,
+  "architecture": "lenet5_small_valid",
+  "test_loss": 0.040418192744255066,
+  "test_acc": 0.9869999885559082,
+  "epochs_ran": 10
+}

@@ -1,13 +1,12 @@
-// P1 ?? MLP - ?? Testbench (ModelSim)
-// ??: ??/expected ??? ??, DUT ??, PASS/FAIL ??
+// P1 Small MLP - Basic Testbench (ModelSim)
+// Purpose: load input/expected mem, drive DUT, print PASS/FAIL
 
 `timescale 1ns/1ps
 
 module tb_top;
 
     localparam integer IMG_SIZE    = 784;
-    localparam integer NUM_CLASSES = 10;
-    localparam integer NUM_SAMPLES = 10; // golden_sim.py --num-samples ? ?? ?
+    localparam integer NUM_SAMPLES = 10; // match golden_sim.py --num-samples
 
     reg clk;
     reg rst_n;
@@ -23,10 +22,15 @@ module tb_top;
     // DUT
     top_mlp #(
         .IMG_SIZE(IMG_SIZE),
-        .NUM_CLASSES(NUM_CLASSES),
         .NUM_SAMPLES(NUM_SAMPLES),
         .INPUT_MEM("../data/input.mem"),
-        .EXPECTED_MEM("../data/expected_label.mem")
+        .EXPECTED_MEM("../data/expected_label.mem"),
+        .W1_MEM("../data/params/l1_w.mem"),
+        .B1_MEM("../data/params/l1_b.mem"),
+        .W2_MEM("../data/params/l2_w.mem"),
+        .B2_MEM("../data/params/l2_b.mem"),
+        .W3_MEM("../data/params/l3_w.mem"),
+        .B3_MEM("../data/params/l3_b.mem")
     ) dut (
         .clk(clk),
         .rst_n(rst_n),
@@ -58,7 +62,6 @@ module tb_top;
         @(posedge clk);
         start = 1'b0;
 
-        // ?? ??
         wait(done == 1'b1);
         @(posedge clk);
 
@@ -81,7 +84,7 @@ module tb_top;
 
     // Timeout watchdog
     initial begin
-        #5_000_000;
+        #20_000_000;
         $display("[TIMEOUT] Simulation timeout");
         $finish;
     end

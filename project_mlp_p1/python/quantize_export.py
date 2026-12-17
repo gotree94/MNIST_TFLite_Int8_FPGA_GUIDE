@@ -1,11 +1,11 @@
 """
-P1 ?? MLP - TFLite int8(PTQ) ?? + ????/?? export
-??: python quantize_export.py
+P1 작은 MLP - TFLite int8(PTQ) 변환 + 파라미터/메타 export
+실행: python quantize_export.py
 
-??:
-- TFLite int8 ?? ?? ??(?: requantize ??)? ???/??? ?? ??? ?? ? ??.
-- ? ????? "?? ?? + ??/??? ???? export" ??? ????.
-- RTL? bit-exact ??? ??? golden_sim.py?? ???? ??(?????/????)? ??? ??? ?.
+주의:
+- TFLite int8 내부 연산 규칙(예: requantize 방식)은 런타임/버전에 따라 세부가 다를 수 있음.
+- 본 스크립트는 "모델 변환 + 텐서/양자화 파라미터 export" 골격을 제공한다.
+- RTL과 bit-exact 비교를 원하면 golden_sim.py에서 사용하는 기준(인터프리터/정수규칙)을 명확히 고정할 것.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ TFLITE_PATH = DATA_DIR / "mlp_int8.tflite"
 def representative_dataset():
     (_, _), (x_test, _) = tf.keras.datasets.mnist.load_data()
     x_test = (x_test.astype(np.float32) / 255.0)[..., None]
-    # ?? ????? ??? ??
+    # 대표 데이터셋은 일부만 사용
     for i in range(200):
         yield [x_test[i : i + 1]]
 
@@ -36,7 +36,7 @@ def evaluate_tflite_int8(tflite_model: bytes, x_test: np.ndarray, y_test: np.nda
     input_details = interpreter.get_input_details()[0]
     output_details = interpreter.get_output_details()[0]
 
-    # ?? ??? ??
+    # 입력 양자화 정보
     in_scale, in_zp = input_details.get("quantization", (1.0, 0))
     if in_scale == 0:
         in_scale = 1.0
@@ -80,7 +80,7 @@ def export_tensors(tflite_model: bytes) -> dict:
             "dtype": dtype,
             "quantization": {"scale": float(scale), "zero_point": int(zp)},
         }
-        # per-axis ??? ??? ??
+        # per-axis 정보가 있으면 기록
         if isinstance(qparams, dict):
             scales = qparams.get("scales")
             zps = qparams.get("zero_points")
@@ -94,18 +94,18 @@ def export_tensors(tflite_model: bytes) -> dict:
 
         manifest.append(entry)
 
-        # ?? ??? export (?? MLP? ?? ???? ?? ??)
+        # 텐서 데이터 export (작은 MLP라 전부 저장해도 부담 적음)
         try:
             arr = interpreter.get_tensor(idx)
             safe = name.replace("/", "_").replace(":", "_").strip("_") or f"tensor_{idx}"
             npy_path = PARAM_DIR / f"{idx:03d}_{safe}.npy"
             np.save(npy_path, arr)
 
-            # 1D/2D ?? ??? mem ???? ?? ??(??? ??)
+            # 1D/2D 정수 텐서는 mem 텍스트도 함께 저장(디버그 편의)
             if arr.dtype in (np.int8, np.uint8, np.int32) and arr.ndim <= 2:
                 flat = arr.flatten()
                 mem_path = PARAM_DIR / f"{idx:03d}_{safe}.mem"
-                # int8? 2?? hex(2's complement)? ??
+                # int8은 2자리 hex(2's complement)로 저장
                 if arr.dtype == np.int8:
                     lines = [f"{(int(v) & 0xFF):02x}" for v in flat]
                 elif arr.dtype == np.uint8:
@@ -126,7 +126,7 @@ def main() -> None:
     PARAM_DIR.mkdir(parents=True, exist_ok=True)
 
     if not MODEL_PATH.exists():
-        raise FileNotFoundError(f"?? ??? ????: {MODEL_PATH} (?? train.py ??)")
+        raise FileNotFoundError(f"모델 파일이 없습니다: {MODEL_PATH} (먼저 train.py 실행)")
 
     model = tf.keras.models.load_model(MODEL_PATH)
 
@@ -141,7 +141,7 @@ def main() -> None:
     TFLITE_PATH.write_bytes(tflite_model)
     print(f"saved tflite: {TFLITE_PATH} ({len(tflite_model)} bytes)")
 
-    # int8 ??? ??
+    # int8 정확도 평가
     (_, _), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
     x_test = (x_test.astype(np.float32) / 255.0)[..., None]
     acc = evaluate_tflite_int8(tflite_model, x_test, y_test)
@@ -152,7 +152,7 @@ def main() -> None:
         "tflite_path": str(TFLITE_PATH),
         "quantized_acc": float(acc),
         "num_test_samples": int(len(x_test)),
-        "note": "Tensor scales/zero_points? tflite_tensor_manifest.json ??. RTL bit-exact? golden ??? ?? ?? ??.",
+        "note": "Tensor scales/zero_points는 tflite_tensor_manifest.json 참고. RTL bit-exact는 golden 기준을 별도 고정 필요.",
         **export_info,
     }
     (DATA_DIR / "quant_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")

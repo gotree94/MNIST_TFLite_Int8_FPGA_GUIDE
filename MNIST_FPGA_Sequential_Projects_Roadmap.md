@@ -1,58 +1,58 @@
-# MNIST FPGA 순차 프로젝트 로드맵 (Python int8 → Verilog → ModelSim)
+﻿# MNIST FPGA 모델 순차 구현 로드맵 (Python int8 → Verilog → ModelSim)
 
-이 문서는 **단층 MLP부터 SNN까지 8개 모델**을 한 번에 다하려 하지 않고, **우선순위 1단계**부터 차근차근 완성하기 위한 로드맵입니다.  
-각 단계는 끝까지 완결된 형태로 만드는 것을 목표로 합니다.
+이 문서는 **작은 MLP부터 SNN까지 8개 모델**을 한 번에 병렬로 하지 않고, **순차적으로 1개씩** 완성하는 실행 계획이다.  
+기본 흐름은 각 프로젝트마다 동일하게 유지한다.
 
-- 선행 참고 문서: `PC_MNIST_to_TFLite_가이드.md` (로컬 환경)
-- 현재 최우선: **P1. 단층 MLP**
+- 참고 기존 문서: `PC_MNIST_to_TFLite_실습.md` (같은 폴더)
+- 권장 시작점: **P1. 작은 MLP**
 
 ---
 
-## 1. 핵심 목표
+## 1. 공통 목표
 
-- Python에서 MNIST 모델 학습 및 평가를 수행합니다.
-- 모델을 **int8 양자화 및 고정소수점(fixed-point/bit) 모델**로 변환합니다.
-- Verilog RTL로 하드웨어 모델을 구현합니다.
-- ModelSim에서 Python golden 기준과 일치하는지 검증합니다.
-- 끝까지 동작하는 최소 기능 제품(디렉터리 구조, testbench, run 스크립트)을 남깁니다.
+- Python에서 MNIST 분류 모델을 만들고 검증한다.
+- 모델을 **int8 또는 정수(fixed-point/bit) 표현**으로 변환한다.
+- Verilog RTL로 추론 경로를 구현한다.
+- ModelSim에서 Python golden 결과와 비교해 검증한다.
+- 프로젝트마다 재사용 가능한 템플릿(데이터 포맷, testbench, run 스크립트)을 누적한다.
 
-## 2. 공통 원칙 (전체)
+## 2. 공통 원칙 (중요)
 
-- [ ] **단계별 완료**: P1 완성(DoD 충족) 후 P2로 진행합니다.
-- [ ] **Golden 기준 고정 후 구현**: float32가 아닌 실제 RTL과 동일한 연산 기준의 golden 출력을 먼저 만듭니다.
-- [ ] **정밀도 일치**: rounding / saturation / shift / clip / 부호 처리가 Python-RTL 간에 일치해야 합니다.
-- [ ] **단계적 검증 및 확장**: 1샘플 → 10샘플 → 100샘플.
-- [ ] **재현성 및 추적 가능성**: 입력 벡터와 기준 출력 및 로그(score/feature/trace)를 남길 수 있어야 합니다.
+- [ ] **순차 진행**: P1 완료(DoD 충족) 후 P2 시작.
+- [ ] **Golden 기준은 정수 모델**: float32 결과가 아니라 RTL과 동일 규칙의 정수 연산 결과와 비교.
+- [ ] **규칙 고정**: rounding / saturation / shift / clip / 데이터 순서를 Python-RTL에서 동일하게 사용.
+- [ ] **작게 검증 후 확장**: 1샘플 → 10샘플 → 100샘플.
+- [ ] **디버그 포인트 저장**: 최종 라벨뿐 아니라 중간 값(score/feature/trace)도 일부 저장.
 
-## 3. 전체 모델 로드맵
+## 3. 권장 진행 순서
 
-| 단계 | 모델 종류 | 선행 단계 및 전제 조건 | 핵심 구현 요소 |
+| 순서 | 프로젝트 | 왜 이 순서인가 | 재사용 산출물 |
 |---|---|---|---|
-| P1 | 단층 MLP | 선행 없음, 기본 개발 환경 구축 | MAC, argmax, mem load, TB, run.do |
-| P2 | 합성곱 CNN / LeNet-5 | P1 구조 검증 완료 + CNN 연산 이해 | line buffer, window, conv, pool |
-| P3 | BNN | FPGA 자원(메모리 등), 이진 연산 개념 이해 | XNOR-popcount, bit-pack 변환 |
-| P4 | 의사결정나무 / 랜덤 포레스트 | NN과 다른 분기 구조 이해 및 설계 | node table, tree walker, vote |
-| P5 | LUT 기반 분류기 | LUT/ROM 기반 추론 구조 이해 | LUT ROM, addr gen, accumulator |
-| P6 | k-NN | 거리 계산, 정렬/최솟값 탐색 구조 이해 | distance unit, top-k/min selector |
-| P7 | SVM (RBF) | RBF 커널(지수)의 고정소수점 근사 이해 | fixed-point kernel approx |
-| P8 | SNN | 스파이크 인코딩/누적 모델 이해 (추후 확장) | timestep FSM, LIF neuron |
+| P1 | 작은 MLP | 가장 단순, 공통 검증 인프라 구축 | MAC, argmax, mem load, TB, run.do |
+| P2 | 작은 CNN / LeNet-5 | P1 인프라 재사용 + CNN 구조 확장 | line buffer, window, conv, pool |
+| P3 | BNN | FPGA 친화적(비트 연산), 검증 템플릿 재사용 | XNOR-popcount, bit-pack 포맷 |
+| P4 | 결정트리 / 랜덤 포레스트 | NN과 다른 분기형 구조 분리 경험 | node table, tree walker, vote |
+| P5 | LUT 기반 신경망 | LUT/ROM 기반 추론 구조 실습 | LUT ROM, addr gen, accumulator |
+| P6 | k-NN | 구현 단순, 메모리/연산량 이슈 확인 | distance unit, top-k/min selector |
+| P7 | SVM (RBF) | RBF 근사(지수)로 난이도 상승 | fixed-point kernel approx |
+| P8 | SNN | 시간축 상태/스파이크 모델링 (가장 상이) | timestep FSM, LIF neuron |
 
-> P6~P8은 추후 확장 및 심화 단계입니다. 우선, **P1~P3 완성**에 집중합니다.
+> P6~P8은 필요 시 순서 조정 가능. 단, **P1~P3 선행**을 권장.
 
-## 4. 표준 디렉터리 구조 (전 단계 공통)
+## 4. 공통 프로젝트 템플릿 (모든 모델 공통)
 
-### 4.1 디렉터리 트리
+### 4.1 폴더 구조
 ```text
 project_<model_name>/
   python/
     train.py                 # 학습/평가 (float baseline)
-    quantize_export.py       # int8/양자화 + 파라미터 export
-    golden_sim.py            # RTL과 동일한 연산 기준 golden 생성기
+    quantize_export.py       # int8/정수화 + 파라미터 export
+    golden_sim.py            # RTL과 동일 규칙의 정수 golden 시뮬레이터
     make_vectors.py          # 테스트 벡터(.mem) 생성
   data/
     input.mem
     expected_label.mem
-    expected_score.mem       # 선택 (디버깅용)
+    expected_score.mem       # 선택 (디버그용)
     config.txt               # shape/bit-width/scale/zero-point
     params/                  # weight/bias/lut/tree table 등
   rtl/
@@ -65,183 +65,182 @@ project_<model_name>/
   README.md
 ```
 
-### 4.2 데이터 파일 규칙 (권장)
-- [ ] `input.mem` : 입력 샘플 (hex, 1줄=1픽셀 또는 1줄=1샘플 규칙은 README에 명시)
-- [ ] `expected_label.mem` : 정답 레이블 목록
-- [ ] `expected_score.mem` : (선택) argmax 전 점수/로짓
-- [ ] `params/*.mem` : 가중치/바이어스/threshold/LUT/트리테이블
-- [ ] `config.txt` : 형상, bit-width, scale/zp, rounding 규칙
+### 4.2 공통 데이터 포맷 (권장)
+- [ ] `input.mem` : 샘플 입력 (hex, 1줄=1값 또는 1줄=1샘플 규칙을 README에 명시)
+- [ ] `expected_label.mem` : 샘플별 정답 라벨
+- [ ] `expected_score.mem` : (선택) argmax 전 점수/누적값
+- [ ] `params/*.mem` : 가중치/바이어스/threshold/LUT/노드테이블
+- [ ] `config.txt` : 차원, bit-width, scale/zp, rounding 모드
 
-### 4.3 공통 작업흐름 (각 단계별 반복)
+### 4.3 공통 워크플로우 (각 프로젝트 반복)
 1. **Python baseline**
-   - [ ] MNIST 학습/평가
-   - [ ] 모델 저장 (`.h5` 또는 SavedModel)
-   - [ ] 기준 정확도 확인 (`baseline_acc` 기록)
-2. **양자화 (int8/이진)**
-   - [ ] 모델 양자화 및 변환 수행
-   - [ ] 양자화 모델 정확도 확인 (`quantized_acc`)
+   - [ ] MNIST 로드/전처리
+   - [ ] 모델 학습/평가 (`baseline_acc` 기록)
+2. **정수화 (int8/정수)**
+   - [ ] 모델 유형에 맞는 방식 적용
+   - [ ] 정수화 정확도 기록 (`quantized_acc`)
 3. **Golden reference 생성**
-   - [ ] RTL과 연산 순서 및 포맷을 맞춘 Python golden 시뮬레이터 구현
+   - [ ] RTL과 동일한 정수 연산 규칙으로 Python golden 시뮬레이터 작성
    - [ ] `*.mem` 테스트벡터 생성
 4. **Verilog RTL 구현**
-   - [ ] FSM + datapath + memory 인터페이스 구성
+   - [ ] FSM + datapath + memory 구조로 분리
    - [ ] `$readmemh`로 파라미터/입력 로드
-5. **ModelSim 시뮬레이션**
-   - [ ] self-checking testbench 구성
-   - [ ] 1 → 10 → 100 샘플 순차 검증
-6. **결과 정리**
+5. **ModelSim 검증**
+   - [ ] self-checking testbench 작성
+   - [ ] 1 → 10 → 100 샘플 순서로 검증
+6. **완료 정리**
    - [ ] mismatch 원인/해결 기록
-   - [ ] 다음 단계 반영/개선사항 정리
+   - [ ] 재사용 모듈/스크립트 정리
 
-### 4.4 단계 완료 조건 (DoD)
-- [ ] Python golden과 RTL 출력이 기대 범위 내에서 일치 (불일치 원인 설명 가능)
-- [ ] 10샘플 이상 검증 시나리오 통과
+### 4.4 공통 완료 기준 (DoD)
+- [ ] Python golden과 RTL 결과가 정의한 기준으로 일치 (라벨 또는 점수)
+- [ ] 10샘플 이상 회귀 테스트 통과
 - [ ] `run.do`로 재현 가능
-- [ ] README에 목적/구조/실행법/결과 요약 기록
+- [ ] README에 정확도/설정/이슈/다음 개선점 기록
 
-## 5. 단계별 "양자화" 접근 방식 (참고 기준)
+## 5. 모델별 "정수화" 해석 가이드 (혼동 방지)
 
-| 단계 | 모델 양자화 방식 | 비고 |
+| 모델 | 권장 정수화 방식 | 비고 |
 |---|---|---|
-| 단층 MLP | TFLite int8 PTQ (또는 fixed-point) | 기준 파이프라인 확립 |
-| 합성곱 CNN/LeNet-5 | TFLite int8 PTQ | Conv/Pool/FC 연계 |
-| BNN | 1-bit weight/activation + 임계값 threshold | 극단적 binary quantization |
-| 의사결정나무/랜덤포레스트 | feature/threshold 양자화 및 노드 테이블화 | 학습 파이프라인 별도 구성 |
-| LUT 기반 분류기 | LUT 주소/출력 bit-width 설계 (정밀도 vs 면적) | 메모리-정확도 trade-off |
-| k-NN | 특징/거리 양자화 (L1 거리) | 거리계산 병렬화 구조 검토 |
-| SVM (RBF) | fixed-point 내적 + RBF 커널(LUT/다항식 등) | 연산 복잡도 관리 필요 |
-| SNN | fixed-point membrane/weight + integer timestep | 시간축 누적모델 적용 |
+| 작은 MLP | TFLite int8 PTQ (또는 fixed-point) | 가장 먼저 수행 |
+| 작은 CNN/LeNet-5 | TFLite int8 PTQ | Conv/Pool/FC 포함 |
+| BNN | 1-bit weight/activation + 정수 threshold | 실질적으로 binary quantization |
+| 결정트리/랜덤포레스트 | feature/threshold 정수 스케일링 + 정수 node table | 신경망 양자화와 방식 다름 |
+| LUT 기반 신경망 | LUT 입력/출력 bit-width 고정 (정수 인덱스/값) | 메모리-정확도 trade-off |
+| k-NN | 입력/거리 정수화 (L1 권장) | 데이터셋 크기 축소 권장 |
+| SVM (RBF) | fixed-point 파라미터 + RBF 근사(LUT/구간선형) | 근사 오차 관리 필요 |
+| SNN | fixed-point membrane/weight + integer timestep | 시간축 시뮬레이션 필수 |
 
 ---
 
-## 6. 상세 실행 가이드: P1. 단층 MLP (최우선 목표)
+## 6. 지금 시작할 프로젝트: P1. 작은 MLP (권장 시작점)
 
-### 6.1 P1 목적
-- MNIST용 단층 MLP를 int8/fixed-point로 양자화 변환 파이프라인을 만들고,
-- Verilog 기반 MAC 연산으로 1샘플 추론 동작을 검증한 뒤,
-- 10~100개 샘플로 확장 검증합니다.
+### 6.1 P1 목표
+- MNIST용 작은 MLP를 int8/fixed-point로 추론 가능하게 만들고,
+- Verilog 순차 MAC 구조로 1개 샘플 추론을 정확히 재현한 뒤,
+- 10~100개 샘플로 확장 검증한다.
 
-### 6.2 P1 사양 (초기 기준)
+### 6.2 P1 범위 (처음에는 작게)
 - [ ] 입력: MNIST 28x28 (784)
-- [ ] 구조(예시 권장): `784 -> 64 -> 32 -> 10` (또는 `784 -> 128 -> 64 -> 10`)
+- [ ] 구조(초기 권장): `784 -> 64 -> 32 -> 10` (또는 `784 -> 128 -> 64 -> 10`)
 - [ ] 활성화: ReLU (은닉층), 출력은 argmax
-- [ ] 양자화: TFLite int8 PTQ 기준
-- [ ] RTL: **순차 MAC 1개/소수 개**로 구성 (초기 단순화)
+- [ ] 양자화: TFLite int8 PTQ 우선
+- [ ] RTL: **순차 MAC 1개/소수 개**로 시작 (병렬화는 나중)
 
-### 6.3 P1 세부 체크리스트
+### 6.3 P1 단계별 체크리스트
 
-#### A. Python 학습/평가
+#### A. Python 학습/기준선
 - [ ] `python/train.py` 작성
-- [ ] MNIST 학습/평가 파이프라인 동작 확인
+- [ ] MNIST 학습/테스트 정확도 확인
 - [ ] 모델 저장 (`.h5` 또는 SavedModel)
 - [ ] `baseline_acc` 기록
 
-#### B. int8 양자화 + 파라미터 추출
+#### B. int8 변환 + 파라미터 추출
 - [ ] `python/quantize_export.py` 작성
-- [ ] TFLite int8 모델 변환 (`.tflite`)
-- [ ] TFLite interpreter로 양자화 정확도 확인 (`quantized_acc`)
-- [ ] 각 레이어 양자화 파라미터(scale, zero-point) 확인/기록
-- [ ] weight/bias를 정수로 변환해 `.mem` 또는 `.hex`로 export
+- [ ] TFLite int8 모델 생성 (`.tflite`)
+- [ ] TFLite interpreter로 정수화 정확도 확인 (`quantized_acc`)
+- [ ] 텐서 양자화 파라미터(scale, zero-point) 확인/기록
+- [ ] weight/bias를 레이어별 `.mem` 또는 `.hex`로 export
 
 #### C. RTL용 Golden 시뮬레이터 (핵심)
 - [ ] `python/golden_sim.py` 작성
-- [ ] Python에서 실제 하드웨어 연산 모사(accumulator, requant shift/round/saturate) 구현
-- [ ] TFLite/int8 모델 추론 결과와 golden 일치 확인
+- [ ] Python에서 정수 연산 규칙(예: accumulator, requant shift/round/saturate) 명시
+- [ ] TFLite/int8 기준 샘플에 대해 golden 출력 생성
 - [ ] `data/input.mem`, `data/expected_label.mem` 생성 (최소 10개)
 
 #### D. Verilog RTL 구현 (P1 최소 구성)
-- [ ] `rtl/rom_weights.v` 또는 메모리 로더 모듈 구성
+- [ ] `rtl/rom_weights.v` 또는 공통 mem loader 방식 결정
 - [ ] `rtl/mac_unit.v` (곱셈+누적)
-- [ ] `rtl/relu.v` (음수 클리핑 등)
+- [ ] `rtl/relu.v` (또는 조건 처리)
 - [ ] `rtl/argmax.v`
 - [ ] `rtl/top_mlp.v` (FSM: load/input -> layer1 -> layer2 -> output)
-- [ ] 파라미터는 `config.txt`/`parameter`로 정합
+- [ ] 파라미터를 `config.txt`/`parameter`로 정리
 
-#### E. ModelSim 시뮬레이션/검증
-- [ ] `tb/tb_top.v` 작성 (클럭 생성, 리셋/시작, done 신호 대기)
+#### E. ModelSim 테스트벤치/실행
+- [ ] `tb/tb_top.v` 작성 (입력 로드, 클럭/리셋, done 신호 감지)
 - [ ] expected_label 비교 및 PASS/FAIL 출력
 - [ ] `sim/run.do` 작성 (compile/run/wave)
-- [ ] 1샘플 단위에서 FSM/MAC 파형 확인
+- [ ] 1샘플 파형으로 FSM/MAC 동작 확인
 
-#### F. P1 완료 조건 (DoD)
-- [ ] 1샘플: golden과 출력 일치
-- [ ] 10샘플: golden과 일치율 100%
-- [ ] 100샘플: 전체 파이프라인 동작 (mismatch 0 목표)
-- [ ] `README.md`에 결과 기록
+#### F. P1 완료 기준 (DoD)
+- [ ] 1샘플: golden과 동일 라벨
+- [ ] 10샘플: golden과 동일 라벨 100%
+- [ ] 100샘플: 회귀 테스트 수행 (mismatch 0 목표)
+- [ ] `README.md`에 아래 기록
   - baseline_acc / quantized_acc
   - 테스트 샘플 수 / mismatch 수
-  - bit-width, scale/zp 요약 기록
+  - bit-width, scale/zp 처리 방식
   - ModelSim 실행 방법
 
-### 6.4 P1에서 반드시 남길 최소 산출물 체크리스트
-- [ ] 동작 testbench 파일 (`tb_top.v` 등)
-- [ ] 동작 `run.do` 스크립트
-- [ ] 샘플 테스트 벡터 (`input.mem`, `expected_label.mem`, params)
-- [ ] 간단 요약 문서(목적/구조/실행법)
+### 6.4 P1에서 반드시 남겨야 하는 재사용 자산
+- [ ] 공통 testbench 템플릿 (`tb_top.v` 패턴)
+- [ ] 공통 `run.do` 템플릿
+- [ ] 공통 데이터 포맷 (`input.mem`, `expected_label.mem`, params)
+- [ ] 정수 연산 규칙 문서(반올림/포화/쉬프트)
 
-## 7. P2~P8 방향 및 주요 체크포인트 (요약)
+## 7. P2~P8 진행 시 체크 포인트 (모델별)
 
-### P2. 합성곱 CNN / LeNet-5
-- [ ] Conv/Pool/FC 계층별 연산 분리 설계
-- [ ] line buffer/window generator 구현
-- [ ] 중간 feature map 출력을 golden과 비교
-- [ ] 패딩/stride/채널 정렬 규칙 일치
+### P2. 작은 CNN / LeNet-5
+- [ ] Conv/Pool/FC 데이터 흐름 분해
+- [ ] line buffer/window generator 검증
+- [ ] 중간 feature map 일부를 golden과 비교
+- [ ] 패딩/stride/채널 순서 문서화
 
 ### P3. BNN
-- [ ] 양자화 값({-1, +1} 또는 {0, 1}) 정의
-- [ ] bit-pack 순서(LSB/MSB) 통일
-- [ ] XNOR + popcount + threshold golden 검증
+- [ ] 이진화 규칙(±1 또는 {0,1}) 고정
+- [ ] bit-pack 순서(LSB/MSB) 고정
+- [ ] XNOR + popcount + threshold golden 비교
 
-### P4. 의사결정나무 / 랜덤 포레스트
-- [ ] 트리 노드 테이블(`feature`, `threshold`, `left/right`, `leaf`) 정의
-- [ ] DT 1개 단일 추론 후 RF 다수결 확장
-- [ ] 노드 방문 trace 디버깅 지원
+### P4. 결정트리 / 랜덤 포레스트
+- [ ] 노드 테이블 포맷(`feature`, `threshold`, `left/right`, `leaf`) 정의
+- [ ] DT 1개 먼저 검증 후 RF 다수결 확장
+- [ ] 노드 방문 trace 로그 비교
 
-### P5. LUT 기반 분류기
-- [ ] LUT 입력 특징/해상도 설계 및 검증
-- [ ] LUT 크기 산정과 ROM 초기화 파일 생성 및 확인
-- [ ] LUT 크기 vs 정확도 비교
+### P5. LUT 기반 신경망
+- [ ] LUT 주소 비트폭/데이터 비트폭 결정
+- [ ] LUT 생성 스크립트와 ROM 초기화 파일 일치 확인
+- [ ] LUT 정밀도 vs 정확도 기록
 
 ### P6. k-NN
-- [ ] 특징 벡터 저장 방식 설계(메모리)
-- [ ] 거리 계산(L1 등) 구현
-- [ ] 최솟값/상위-k 선택/투표 로직 구현
+- [ ] 기준 샘플 개수 축소(실습용) 결정
+- [ ] 거리 함수(L1 권장) 고정
+- [ ] 거리값/최근접 인덱스/최종 라벨 비교
 
 ### P7. SVM (RBF)
-- [ ] 지원벡터 및 계수 고정소수점화
-- [ ] RBF 커널 근사(LUT/다항식 등) 구현
-- [ ] kernel 연산 결과 수치 검증
+- [ ] 지원벡터 수 제한(작게 시작)
+- [ ] RBF 근사 방식(LUT/구간선형 등) 선택
+- [ ] kernel 근사 오차 허용치 설정
 
 ### P8. SNN
-- [ ] 스파이크 인코딩(rate coding 등) 및 timestep 수 설정
-- [ ] LIF 미분방정식(누설/임계값/리셋) 이산화 구현
-- [ ] timestep별 membrane/spike 상태 추적
+- [ ] 입력 인코딩(rate coding 등)과 timestep 수 고정
+- [ ] LIF 파라미터(누설/임계값/리셋) 정수화
+- [ ] timestep별 membrane/spike 로그 비교
 
 ## 8. ModelSim 검증 체크리스트 (공통)
 
-- [ ] `run.do` 한 번으로 compile + simulate 재현 가능
-- [ ] TB에서 전체 PASS / FAIL / 총 mismatch index 출력
-- [ ] mismatch 시 `sample_id`, `expected`, `actual`, `cycle/time` 기록
-- [ ] reset 및 재시작 시 상태 초기화 확인
-- [ ] 불일치 발생 원인 분석 및 기록(정밀도/인덱스)
+- [ ] `run.do` 한 번으로 compile + simulate 실행 가능
+- [ ] TB가 샘플 수 / PASS / FAIL / 첫 mismatch index 출력
+- [ ] mismatch 시 `sample_id`, `expected`, `actual`, `cycle/time` 출력
+- [ ] reset 후 샘플 간 상태 누수 없음
+- [ ] 동일 입력 재실행 시 결과 동일(재현성)
 
-## 9. 프로젝트 관리 원칙 (실행 가이드)
+## 9. 프로젝트 운영 규칙 (순차 진행용)
 
-- [ ] 한 번에 **한 단계**만 집중 (WIP 1개)
-- [ ] 한 단계 끝날 때 결과/이슈/DoD를 문서에 기록
-- [ ] 막히면 "원인 가설 세우기"부터 시작 (Python vs RTL)
-- [ ] 과도한 최적화보다 먼저 돌아가는 전체 흐름 확보
+- [ ] 한 번에 **한 모델만** 진행 (WIP 1개)
+- [ ] 각 모델 시작 시 목표/범위/DoD를 먼저 확정
+- [ ] 막히면 "정수화 규칙 불일치"부터 점검 (Python vs RTL)
+- [ ] 완료 후 다음 모델로 넘어가기 전에 템플릿 정리
 
-## 10. 즉시 실행 순서 (오늘 할 일)
+## 10. 바로 다음 액션 (오늘 할 일)
 
-1. [ ] `project_mlp_p1/` 폴더 및 하위 구조 생성
-2. [ ] P1용 `train.py`?? 학습/평가 baseline 정확도 확보
-3. [ ] TFLite int8 변환 및 `quantized_acc` 확인
-4. [ ] 10개 샘플 golden(`input.mem`, `expected_label.mem`) 생성
-5. [ ] Verilog top/FSM/MAC/argmax 뼈대 작성 및 ModelSim에서 1샘플 동작 확인
+1. [ ] `project_mlp_p1/` 폴더를 위 템플릿으로 생성
+2. [ ] P1용 `train.py`부터 작성/실행해 baseline 정확도 확보
+3. [ ] TFLite int8 변환 후 `quantized_acc` 확인
+4. [ ] 10개 샘플 golden(`input.mem`, `expected_label.mem`) 추출
+5. [ ] Verilog top/FSM/MAC/argmax 최소 골격 작성 후 ModelSim에서 1샘플 검증 시작
 
 ---
 
 ### 메모
-- 이 문서는 "작업 기준 + 진행 관리"로 계속 업데이트하면서 씁니다.
-- 하드웨어 아키텍처(병렬 MAC, 파이프라인, BRAM 배치)는 각 단계에서 **작동 확인 후 점진적**으로 확장합니다.
+- 이 로드맵은 "구현 가능성 + 검증 가능성"을 우선으로 설계했다.
+- 성능 최적화(병렬 MAC, 파이프라인, BRAM 최적화)는 각 프로젝트의 **기본 검증 완료 후** 진행한다.

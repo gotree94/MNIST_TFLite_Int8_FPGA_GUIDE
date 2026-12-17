@@ -1,0 +1,43 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\Administrator\Desktop\project_lut_p5\sim
+vtb_top
+!i10b 1
+!s100 iNYHa>FNJ>Ad?Tig3;eCV1
+I1io=?Whk0^]CXB<IUbcgF2
+V[LcaLh[SJXomY3Ki^RaI?1
+Z1 dC:\Users\Administrator\Desktop\project_lut_p5\sim
+w1797456065
+8../tb/tb_top.v
+F../tb/tb_top.v
+L0 5
+Z2 OV;L;10.1d;51
+r1
+!s85 0
+31
+!s108 1797456394.146000
+!s107 ../tb/tb_top.v|
+!s90 -work|work|../tb/tb_top.v|
+!s101 -O0
+Z3 o-work work -O0
+vtop_lut
+Z4 IF<<6RaMdSLHBQe1S>[6[;0
+Z5 VH9cPgb93K@c6[eTYQC=d91
+R1
+Z6 w1797456056
+Z7 8../rtl/top_lut.v
+Z8 F../rtl/top_lut.v
+L0 7
+R2
+r1
+31
+R3
+!i10b 1
+Z9 !s100 RV2^a3eTjH65b8LPzFzce0
+!s85 0
+Z10 !s108 1797456393.825000
+Z11 !s107 ../rtl/top_lut.v|
+Z12 !s90 -work|work|../rtl/top_lut.v|
+!s101 -O0

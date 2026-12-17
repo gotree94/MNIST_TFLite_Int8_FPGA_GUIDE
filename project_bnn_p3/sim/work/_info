@@ -1,0 +1,43 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\Administrator\Desktop\project_bnn_p3\sim
+vtb_top
+!i10b 1
+!s100 ebbkicWAKXHOM=2jC<zQ91
+IzmgXiMf]0H:;6CBl^QkF;1
+V[LcaLh[SJXomY3Ki^RaI?1
+Z1 dC:\Users\Administrator\Desktop\project_bnn_p3\sim
+w1797338441
+8../tb/tb_top.v
+F../tb/tb_top.v
+L0 5
+Z2 OV;L;10.1d;51
+r1
+!s85 0
+31
+!s108 1797339468.259000
+!s107 ../tb/tb_top.v|
+!s90 -work|work|../tb/tb_top.v|
+!s101 -O0
+Z3 o-work work -O0
+vtop_bnn
+Z4 I>]8ToEJJf<?FCSle<S=XH3
+Z5 VET[AKLAj]R2a[IlzO;fkL2
+R1
+Z6 w1797338474
+Z7 8../rtl/top_bnn.v
+Z8 F../rtl/top_bnn.v
+L0 11
+R2
+r1
+31
+R3
+!i10b 1
+Z9 !s100 6G;lAGFOzl0JDE4PSJP`d0
+!s85 0
+Z10 !s108 1797339468.063000
+Z11 !s107 ../rtl/top_bnn.v|
+Z12 !s90 -work|work|../rtl/top_bnn.v|
+!s101 -O0

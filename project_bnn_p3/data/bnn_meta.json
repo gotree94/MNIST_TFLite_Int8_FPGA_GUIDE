@@ -1,0 +1,213 @@
+{
+  "mode": "demo_bnn_golden",
+  "num_samples": 10,
+  "seed": 123,
+  "input": {
+    "flatten_dim": 784,
+    "bytes_per_sample": 98,
+    "packing": "msb_first_per_byte_pad_lsb_zero"
+  },
+  "layers": [
+    {
+      "name": "fc1",
+      "in_dim": 784,
+      "out_dim": 128,
+      "bytes_per_row": 98
+    },
+    {
+      "name": "fc2",
+      "in_dim": 128,
+      "out_dim": 64,
+      "bytes_per_row": 16
+    },
+    {
+      "name": "fc3",
+      "in_dim": 64,
+      "out_dim": 10,
+      "bytes_per_row": 8
+    }
+  ],
+  "rule": "bit1=+1 bit0=-1; dot=2*popcount(xnor)-N; hidden=(dot+b>=0); output argmax(dot+b)",
+  "samples": [
+    {
+      "sample_index": 0,
+      "pred_label": 4,
+      "scores": [
+        -41,
+        38,
+        8,
+        8,
+        51,
+        50,
+        -52,
+        -44,
+        7,
+        -67
+      ],
+      "h1_sum": 64,
+      "h2_sum": 30
+    },
+    {
+      "sample_index": 1,
+      "pred_label": 5,
+      "scores": [
+        -45,
+        38,
+        0,
+        8,
+        47,
+        50,
+        -56,
+        -44,
+        7,
+        -67
+      ],
+      "h1_sum": 61,
+      "h2_sum": 32
+    },
+    {
+      "sample_index": 2,
+      "pred_label": 4,
+      "scores": [
+        -45,
+        42,
+        4,
+        8,
+        51,
+        50,
+        -56,
+        -48,
+        7,
+        -67
+      ],
+      "h1_sum": 64,
+      "h2_sum": 30
+    },
+    {
+      "sample_index": 3,
+      "pred_label": 5,
+      "scores": [
+        -47,
+        40,
+        10,
+        10,
+        45,
+        56,
+        -50,
+        -38,
+        9,
+        -73
+      ],
+      "h1_sum": 63,
+      "h2_sum": 29
+    },
+    {
+      "sample_index": 4,
+      "pred_label": 5,
+      "scores": [
+        -45,
+        38,
+        4,
+        8,
+        51,
+        54,
+        -52,
+        -44,
+        3,
+        -71
+      ],
+      "h1_sum": 57,
+      "h2_sum": 32
+    },
+    {
+      "sample_index": 5,
+      "pred_label": 4,
+      "scores": [
+        -43,
+        40,
+        6,
+        6,
+        49,
+        48,
+        -58,
+        -46,
+        9,
+        -69
+      ],
+      "h1_sum": 64,
+      "h2_sum": 29
+    },
+    {
+      "sample_index": 6,
+      "pred_label": 4,
+      "scores": [
+        -47,
+        44,
+        6,
+        10,
+        53,
+        52,
+        -54,
+        -46,
+        9,
+        -69
+      ],
+      "h1_sum": 65,
+      "h2_sum": 31
+    },
+    {
+      "sample_index": 7,
+      "pred_label": 5,
+      "scores": [
+        -45,
+        38,
+        4,
+        4,
+        47,
+        50,
+        -52,
+        -44,
+        7,
+        -71
+      ],
+      "h1_sum": 65,
+      "h2_sum": 32
+    },
+    {
+      "sample_index": 8,
+      "pred_label": 4,
+      "scores": [
+        -45,
+        38,
+        8,
+        4,
+        51,
+        46,
+        -56,
+        -48,
+        11,
+        -67
+      ],
+      "h1_sum": 63,
+      "h2_sum": 30
+    },
+    {
+      "sample_index": 9,
+      "pred_label": 5,
+      "scores": [
+        -35,
+        40,
+        6,
+        10,
+        45,
+        56,
+        -58,
+        -38,
+        9,
+        -65
+      ],
+      "h1_sum": 62,
+      "h2_sum": 31
+    }
+  ]
+}

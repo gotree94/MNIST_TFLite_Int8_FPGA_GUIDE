@@ -1,0 +1,43 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\Administrator\Desktop\project_knn_p6\sim
+vtb_top
+!i10b 1
+!s100 7OO]izRc?kaizl`mzJe7Q2
+I:fB6:Hg8FGLU:_D29Qj5C0
+V[LcaLh[SJXomY3Ki^RaI?1
+Z1 dC:\Users\Administrator\Desktop\project_knn_p6\sim
+w1797423074
+8../tb/tb_top.v
+F../tb/tb_top.v
+L0 5
+Z2 OV;L;10.1d;51
+r1
+!s85 0
+31
+!s108 1797423141.914000
+!s107 ../tb/tb_top.v|
+!s90 -work|work|../tb/tb_top.v|
+!s101 -O0
+Z3 o-work work -O0
+vtop_knn
+Z4 IFD2J;N1H5kDA=R;WYUnS82
+Z5 VS7>Vg?5S7n9Vnk>aCWdMJ3
+R1
+Z6 w1797423064
+Z7 8../rtl/top_knn.v
+Z8 F../rtl/top_knn.v
+L0 10
+R2
+r1
+31
+R3
+!i10b 1
+Z9 !s100 9M6c6R;:T>D1SgVlMCHb00
+!s85 0
+Z10 !s108 1797423141.739000
+Z11 !s107 ../rtl/top_knn.v|
+Z12 !s90 -work|work|../rtl/top_knn.v|
+!s101 -O0

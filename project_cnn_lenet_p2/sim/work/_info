@@ -1,0 +1,43 @@
+m255
+K3
+13
+cModel Technology
+Z0 dC:\Users\Administrator\Desktop\project_cnn_lenet_p2\sim
+vtb_top
+!i10b 1
+!s100 d_RNggDFQ]62fCeiQmTY12
+I4>NXaC6b>0BBQL6lgelUM1
+V[LcaLh[SJXomY3Ki^RaI?1
+Z1 dC:\Users\Administrator\Desktop\project_cnn_lenet_p2\sim
+Z2 w1797335673
+8../tb/tb_top.v
+F../tb/tb_top.v
+L0 6
+Z3 OV;L;10.1d;51
+r1
+!s85 0
+31
+!s108 1797336440.224000
+!s107 ../tb/tb_top.v|
+!s90 -work|work|../tb/tb_top.v|
+!s101 -O0
+Z4 o-work work -O0
+vtop_cnn
+Z5 In@nzc<`nC;?zG2:GJ3?=h1
+Z6 VXLF4RV3eF2O5GYiZHL6]J2
+R1
+R2
+Z7 8../rtl/top_cnn.v
+Z8 F../rtl/top_cnn.v
+L0 14
+R3
+r1
+31
+R4
+!i10b 1
+Z9 !s100 XP7hk7CjoRcEJC^Wzizg13
+!s85 0
+Z10 !s108 1797336440.004000
+Z11 !s107 ../rtl/top_cnn.v|
+Z12 !s90 -work|work|../rtl/top_cnn.v|
+!s101 -O0
